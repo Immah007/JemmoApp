@@ -1,0 +1,3463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jikoni Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2E8B57;
+            --primary-light: #E8F5E9;
+            --primary-dark: #1B5E20;
+            --sidebar-bg: #263238;
+            --sidebar-text: #ECEFF1;
+            --header-bg: #FFFFFF;
+            --header-text: #263238;
+            --content-bg: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text-dark: #263238;
+            --text-light: #607D8B;
+            --border-radius: 10px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.1);
+            --icon-color: #607D8B;
+            --success: #4CAF50;
+            --success-light: #E8F5E9;
+            --warning: #FF9800;
+            --warning-light: #FFF3E0;
+            --danger: #F44336;
+            --danger-light: #FFEBEE;
+            --info: #2196F3;
+            --info-light: #E3F2FD;
+            --birthday: #9C27B0;
+            --birthday-light: #F3E5F5;
+            --royal-purple: #673AB7;
+            --chat-bg: #f0f4f8;
+            --border-color: #E0E0E0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 300;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-light) transparent;
+        }
+
+        *::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background-color: var(--primary-light);
+            border-radius: 20px;
+        }
+
+        body {
+            background-color: var(--content-bg);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: var(--header-bg);
+            box-shadow: var(--shadow);
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .hamburger {
+            font-size: 1.5rem;
+            color: var(--icon-color);
+            cursor: pointer;
+            display: none;
+        }
+
+        .logo {
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo i {
+            color: var(--primary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-light);
+        }
+
+        .user-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: flex;
+            flex: 1;
+        }
+
+        /* Toast Notification */
+        .custom-toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: white;
+            color: var(--text-dark);
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+            min-width: 300px;
+        }
+
+        .custom-toast.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .custom-toast .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .custom-toast .fa-check-circle {
+            color: var(--success);
+        }
+
+        .custom-toast.error .fa-check-circle {
+            color: var(--danger);
+        }
+
+        .custom-toast.warning .fa-check-circle {
+            color: var(--warning);
+        }
+
+        .custom-toast.info .fa-check-circle {
+            color: var(--info);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            transition: all 0.3s ease;
+            height: calc(100vh - 60px);
+            position: sticky;
+            top: 60px;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu {
+            padding: 1.5rem 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 0.2rem;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 3px solid var(--primary);
+        }
+
+        .menu-item i {
+            margin-right: 0.8rem;
+            color: var(--icon-color);
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-item.active i {
+            color: var(--primary);
+        }
+
+        .menu-item span {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .content-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .content-title i {
+            color: var(--primary);
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid transparent;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-light);
+        }
+
+        .summary-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .summary-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .summary-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            width: 60px;
+            height: 60px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+
+        .summary-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            color: var(--text-dark);
+        }
+
+        .summary-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            min-width: 150px;
+        }
+
+        .filter-select:hover {
+            border-color: var(--primary);
+        }
+
+        .search-input {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background: white;
+            font-size: 0.9rem;
+            min-width: 200px;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus,
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
+
+        .toggle-label {
+            margin-left: 10px;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            height: 400px;
+            position: relative;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .chart-total {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .chart-period-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .chart-period {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: var(--content-bg);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+
+        .chart-period.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .canvas-holder {
+            width: 100%;
+            height: 250px;
+        }
+
+        /* NEW TABLE STYLES - Extracted from second file and adapted */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            background: var(--card-bg);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .data-table th {
+            background: var(--content-bg);
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.875rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover td {
+            background-color: var(--content-bg);
+        }
+
+        /* Birthday Rows */
+        .birthday-row {
+            background-color: rgba(156, 39, 176, 0.1) !important;
+            position: relative;
+        }
+
+        .birthday-row::after {
+            content: '🎉';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Status Badges */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .status i {
+            margin-right: 0.25rem;
+            font-size: 0.625rem;
+        }
+
+        .status.pending {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .status.completed {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .status.cancelled {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .status.delivering {
+            background: var(--info-light);
+            color: var(--info);
+        }
+
+        .status.processing {
+            background: var(--info-light);
+            color: var(--info);
+        }
+
+        /* Table Actions */
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--border-radius);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border-color);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: transparent;
+            color: var(--text-dark);
+        }
+
+        .action-btn:hover {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .action-btn i {
+            font-size: 0.875rem;
+        }
+
+        .action-btn .tooltip {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-dark);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .action-btn:hover .tooltip {
+            opacity: 1;
+        }
+
+        /* Specific action button colors */
+        .action-btn.view {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .action-btn.edit {
+            border-color: var(--info);
+            color: var(--info);
+        }
+
+        .action-btn.delete {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .action-btn.destroy {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .action-btn.process {
+            border-color: var(--info);
+            color: var(--info);
+        }
+
+        .action-btn.complete {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .action-btn.notify {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .action-btn.offer {
+            border-color: var(--birthday);
+            color: var(--birthday);
+        }
+
+        /* Truncated Text */
+        .truncate {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        /* Forms */
+        .form-container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23607D8B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1rem;
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-light);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--content-bg);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-title i {
+            color: var(--primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-dark);
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--content-bg);
+        }
+
+        /* Order Details */
+        .order-details {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 1rem;
+            align-items: flex-start;
+        }
+
+        .detail-label {
+            font-weight: 500;
+            width: 180px;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-value {
+            flex: 1;
+        }
+
+        .order-items {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            box-shadow: var(--shadow);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .order-items th {
+            background: var(--content-bg);
+            padding: 0.8rem;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .order-items td {
+            padding: 0.8rem;
+            border-bottom: 1px solid var(--content-bg);
+        }
+
+        /* Confirmation Dialog */
+        .confirmation-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .confirmation-dialog.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .dialog-content {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .dialog-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Support Chat */
+        .support-chat-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .support-chat-btn:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .support-chat-btn .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            border: 2px solid white;
+        }
+
+        .chat-container {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 380px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 65vh;
+            min-height: 400px;
+            max-height: 600px;
+            overflow: hidden;
+        }
+
+        .chat-container.active {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .chat-header {
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .chat-title {
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chat-close {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: transform 0.2s ease;
+        }
+
+        .chat-close:hover {
+            transform: scale(1.1);
+        }
+
+        .chat-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--content-bg);
+            background: var(--content-bg);
+            padding: 0.5rem;
+        }
+
+        .chat-tab {
+            flex: 1;
+            padding: 0.8rem;
+            border-radius: 7px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .chat-tab.active {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 0.5rem;
+            border: 1px solid transparent;
+        }
+
+        .chat-item:hover {
+            background: var(--content-bg);
+            border-color: var(--primary-light);
+        }
+
+        .chat-item.unread {
+            background: rgba(70, 130, 180, 0.05);
+            border-left: 3px solid var(--primary);
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 0.8rem;
+            border: 2px solid var(--primary-light);
+        }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-time {
+            font-size: 0.7rem;
+            color: var(--text-light);
+        }
+
+        .chat-preview {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-unread {
+            background: var(--primary);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+
+        .chat-content-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-content {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            background: var(--chat-bg);
+        }
+
+        .chat-content.active {
+            display: flex;
+        }
+
+        .chat-messages {
+            overflow-y: auto;
+            padding: 1rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .chat-message {
+            margin-bottom: 0.5rem;
+            max-width: 80%;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-message.sent {
+            background: var(--primary);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 0;
+            align-self: flex-end;
+        }
+
+        .chat-message.received {
+            background: white;
+            margin-right: auto;
+            border-bottom-left-radius: 0;
+            align-self: flex-start;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 0.3rem;
+            text-align: right;
+        }
+
+        .chat-message.received .message-time {
+            color: var(--text-light);
+        }
+
+        .chat-input-container {
+            padding: 1rem;
+            border-top: 1px solid var(--content-bg);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--content-bg);
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            resize: none;
+            height: 40px;
+            max-height: 120px;
+            transition: border-color 0.2s ease;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .chat-send {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chat-send:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+
+        .back-to-list {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: transform 0.2s ease;
+        }
+
+        .back-to-list:hover {
+            transform: translateX(-3px);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-light);
+        }
+
+        .empty-state h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .badge-warning {
+            background: #FFF3E0;
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: #FFEBEE;
+            color: var(--danger);
+        }
+
+        .badge-info {
+            background: #E3F2FD;
+            color: var(--info);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 0.3rem;
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-change.positive {
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .summary-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+        }
+
+        @media (max-width: 992px) {
+            .hamburger {
+                display: block;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: -250px;
+                top: 60px;
+                height: calc(100vh - 60px);
+                z-index: 90;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .chat-container {
+                width: 350px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .summary-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .header-right {
+                gap: 1rem;
+            }
+
+            .content-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .content-title {
+                font-size: 1.3rem;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-select,
+            .search-input {
+                width: 100%;
+                min-width: unset;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                gap: 0.3rem;
+            }
+
+            .detail-label {
+                width: 100%;
+            }
+
+            .chat-container {
+                width: 300px;
+                right: 20px;
+                bottom: 80px;
+                height: 60vh;
+            }
+
+            .support-chat-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+                width: 95%;
+            }
+
+            .data-table {
+                min-width: 600px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-title {
+                font-size: 1.2rem;
+            }
+
+            .chart-container {
+                padding: 1rem;
+                height: 350px;
+            }
+
+            .canvas-holder {
+                height: 200px;
+            }
+
+            .chat-container {
+                width: 280px;
+                right: 10px;
+                bottom: 70px;
+                height: 55vh;
+            }
+
+            .back-to-list {
+                display: block;
+            }
+
+            .modal-content {
+                padding: 1rem;
+            }
+
+            .btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Loading State */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="hamburger" id="hamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <span>Jikoni Admin</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="user-profile">
+                <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Admin" class="user-avatar">
+                <span class="user-name">Admin User</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Custom Toast Notification -->
+        <div class="custom-toast" id="customToast">
+            <div class="toast-content">
+                <i class="fas fa-check-circle"></i>
+                <span id="toastMessage">Notification message</span>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-menu">
+                <div class="menu-item active" data-target="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="menu-item" data-target="orders">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Orders</span>
+                    <span class="badge badge-danger" id="pendingOrdersBadge" style="margin-left: auto; display: none;">0</span>
+                </div>
+                <div class="menu-item" data-target="foods">
+                    <i class="fas fa-utensils"></i>
+                    <span>Food Controls</span>
+                </div>
+                <div class="menu-item" data-target="customers">
+                    <i class="fas fa-users"></i>
+                    <span>Customers</span>
+                </div>
+                <div class="menu-item" data-target="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                    <span class="badge badge-warning" id="unreadMessagesBadge" style="margin-left: auto; display: none;">0</span>
+                </div>
+                <div class="menu-item" data-target="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Content -->
+            <div class="content-section" id="dashboard">
+                <div class="content-header">
+                    <h1 class="content-title">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Dashboard Overview
+                    </h1>
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <span class="filter-label">Period:</span>
+                            <select class="filter-select" id="timeFilter">
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-outline" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt"></i>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="summary-grid">
+                    <div class="summary-card" onclick="navigateToOrders('pending')">
+                        <div class="summary-icon"><i class="fas fa-bell"></i></div>
+                        <div class="summary-value" id="newOrders">0</div>
+                        <div class="summary-label">New Orders</div>
+                    </div>
+                    <div class="summary-card" onclick="navigateToOrders('pending')">
+                        <div class="summary-icon"><i class="fas fa-clock"></i></div>
+                        <div class="summary-value" id="pendingOrders">0</div>
+                        <div class="summary-label">Pending Orders</div>
+                    </div>
+                    <div class="summary-card" onclick="navigateToOrders('delivering')">
+                        <div class="summary-icon"><i class="fas fa-truck"></i></div>
+                        <div class="summary-value" id="deliveringOrders">0</div>
+                        <div class="summary-label">Delivering</div>
+                    </div>
+                    <div class="summary-card" onclick="navigateToOrders('completed')">
+                        <div class="summary-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="summary-value" id="completedOrders">0</div>
+                        <div class="summary-label">Completed</div>
+                    </div>
+                    <div class="summary-card" onclick="showActiveUsers()">
+                        <div class="summary-icon"><i class="fas fa-users"></i></div>
+                        <div class="summary-value" id="activeUsers">0</div>
+                        <div class="summary-label">Customers Online</div>
+                    </div>
+                    <div class="summary-card" onclick="navigateToCustomers('birthday')">
+                        <div class="summary-icon"><i class="fas fa-birthday-cake"></i></div>
+                        <div class="summary-value" id="birthdaysToday">0</div>
+                        <div class="summary-label">Birthdays Today</div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Sales Chart -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <div class="chart-title">Sales Performance</div>
+                        <div class="chart-total" id="dailySalesTotal">Today: KSh 0</div>
+                    </div>
+                    <div class="chart-period-selector">
+                        <div class="chart-period active" data-period="week">7 Days</div>
+                        <div class="chart-period" data-period="month">This Month</div>
+                        <div class="chart-period" data-period="year">This Year</div>
+                    </div>
+                    <div class="canvas-holder">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Content -->
+            <div class="content-section" id="orders" style="display: none;">
+                <div class="content-header">
+                    <h1 class="content-title">
+                        <i class="fas fa-shopping-cart"></i>
+                        Order Management
+                    </h1>
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <span class="filter-label">Status:</span>
+                            <select class="filter-select" id="orderStatusFilter">
+                                <option value="all">All Orders</option>
+                                <option value="pending">Pending</option>
+                                <option value="delivering">Delivering</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                                <option value="birthday">Birthday Orders</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <span class="filter-label">Date:</span>
+                            <select class="filter-select" id="orderTimeFilter">
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                                <option value="all">All Time</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <span class="filter-label">Search:</span>
+                            <input type="text" class="search-input" id="orderSearch" placeholder="Search orders...">
+                        </div>
+                        <div class="filter-group">
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="deliveryToggle">
+                                <span class="slider"></span>
+                            </div>
+                            <span class="toggle-label">Delivery View</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="ordersTable">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <!-- Orders will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Foods Content -->
+            <div class="content-section" id="foods" style="display: none;">
+                <div class="content-header">
+                    <h1 class="content-title">
+                        <i class="fas fa-utensils"></i>
+                        Food Controls
+                    </h1>
+                    <div class="filter-bar">
+                        <button class="btn btn-primary" onclick="openFoodModal()">
+                            <i class="fas fa-plus"></i>
+                            Add New Item
+                        </button>
+                        <div class="filter-group">
+                            <span class="filter-label">Category:</span>
+                            <select class="filter-select" id="foodCategoryFilter">
+                                <option value="all">All Items</option>
+                                <option value="main">Main Dishes</option>
+                                <option value="side">Side Dishes</option>
+                                <option value="vegetable">Vegetables</option>
+                                <option value="condiment">Condiments</option>
+                                <option value="drink">Drinks</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <span class="filter-label">Status:</span>
+                            <select class="filter-select" id="foodStatusFilter">
+                                <option value="all">All Statuses</option>
+                                <option value="available">Available</option>
+                                <option value="unavailable">Unavailable</option>
+                                <option value="low">Low Stock</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <span class="filter-label">Search:</span>
+                            <input type="text" class="search-input" id="foodSearch" placeholder="Search food items...">
+                        </div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="foodsTable">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Discount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="foodsTableBody">
+                            <!-- Food items will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customers Content -->
+            <div class="content-section" id="customers" style="display: none;">
+                <div class="content-header">
+                    <h1 class="content-title">
+                        <i class="fas fa-users"></i>
+                        Customer Management
+                    </h1>
+                    <div class="filter-bar">
+                        <button class="btn btn-primary" onclick="openCustomerModal()">
+                            <i class="fas fa-user-plus"></i>
+                            New Customer
+                        </button>
+                        <div class="filter-group">
+                            <span class="filter-label">Type:</span>
+                            <select class="filter-select" id="customerTypeFilter">
+                                <option value="all">All Customers</option>
+                                <option value="vip">VIP Customers</option>
+                                <option value="new">New Customers</option>
+                                <option value="birthday">Birthdays Today</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <span class="filter-label">Search:</span>
+                            <input type="text" class="search-input" id="customerSearch" placeholder="Search customers...">
+                        </div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="customersTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Orders</th>
+                                <th>Total Spent</th>
+                                <th>Last Order</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTableBody">
+                            <!-- Customers will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Notifications Content -->
+            <div class="content-section" id="notifications" style="display: none;">
+                <div class="content-header">
+                    <h1 class="content-title">
+                        <i class="fas fa-bell"></i>
+                        Customer Messages
+                    </h1>
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <span class="filter-label">Status:</span>
+                            <select class="filter-select" id="messageStatusFilter">
+                                <option value="all">All Messages</option>
+                                <option value="unread">Unread</option>
+                                <option value="read">Read</option>
+                                <option value="resolved">Resolved</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <span class="filter-label">Search:</span>
+                            <input type="text" class="search-input" id="messageSearch" placeholder="Search messages...">
+                        </div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="messagesTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="messagesTableBody">
+                            <!-- Messages will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Settings Content -->
+            <div class="content-section" id="settings" style="display: none;">
+                <div class="content-header">
+                    <h1 class="content-title">
+                        <i class="fas fa-cog"></i>
+                        System Settings
+                    </h1>
+                </div>
+                <div class="form-container">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-utensils"></i>
+                            Restaurant Name
+                        </label>
+                        <input type="text" class="form-control" id="restaurantName" value="Jikoni Restaurant">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-truck"></i>
+                            Delivery Fee
+                        </label>
+                        <input type="number" class="form-control" id="deliveryFee" value="150">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-clock"></i>
+                            Opening Hours
+                        </label>
+                        <input type="text" class="form-control" id="openingHours" value="8:00 AM - 10:00 PM">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-birthday-cake"></i>
+                            Birthday Discount (%)
+                        </label>
+                        <input type="number" class="form-control" id="birthdayDiscount" value="15" min="0" max="100">
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()">
+                        <i class="fas fa-save"></i>
+                        Save Settings
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-receipt"></i>
+                    Order Details #JKN-<span id="orderId"></span>
+                </h3>
+                <button class="modal-close" onclick="closeModal('orderModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="order-details">
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-user"></i> Customer:</div>
+                        <div class="detail-value" id="customerName">John Doe</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-phone"></i> Phone:</div>
+                        <div class="detail-value" id="customerPhone">+254 712 345 678</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-map-marker-alt"></i> Delivery Address:</div>
+                        <div class="detail-value" id="deliveryAddress">123 Main St, Nairobi</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-sticky-note"></i> Packaging Instructions:</div>
+                        <div class="detail-value" id="packagingInstructions">Extra napkins please</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-calendar"></i> Order Date:</div>
+                        <div class="detail-value" id="orderDate">Today, 10:30 AM</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label"><i class="fas fa-info-circle"></i> Status:</div>
+                        <div class="detail-value"><span class="status completed">Completed</span></div>
+                    </div>
+                </div>
+
+                <h4 style="margin: 1.5rem 0 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-list"></i>
+                    Order Items
+                </h4>
+                <table class="order-items">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Discount</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orderItemsBody">
+                        <!-- Order items will be populated by JavaScript -->
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4" style="text-align: right; font-weight: 500;">Subtotal:</td>
+                            <td id="orderSubtotal">KSh 350</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" style="text-align: right; font-weight: 500;">Delivery Fee:</td>
+                            <td id="orderDeliveryFee">KSh 150</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" style="text-align: right; font-weight: 600;">Total:</td>
+                            <td id="orderTotal">KSh 500</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('orderModal')">
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <button class="btn btn-primary" onclick="printReceipt()">
+                    <i class="fas fa-print"></i>
+                    Print Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support Chat Button -->
+    <button class="support-chat-btn" id="supportChatBtn">
+        <i class="fas fa-comments"></i>
+        <span class="badge" id="unreadChatCount">0</span>
+    </button>
+
+    <!-- Support Chat Container -->
+    <div class="chat-container" id="chatContainer">
+        <div class="chat-header">
+            <button class="back-to-list" id="backToChatList" style="display: none;">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h3 class="chat-title" id="chatTitle">
+                <i class="fas fa-headset"></i>
+                Customer Support
+            </h3>
+            <button class="chat-close" id="closeChatContainer">&times;</button>
+        </div>
+
+        <div class="chat-content-container">
+            <div id="homeList">
+                <div class="chat-tabs">
+                    <div class="chat-tab active" data-tab="all">
+                        <i class="fas fa-list"></i>
+                        All
+                    </div>
+                    <div class="chat-tab" data-tab="unread">
+                        <i class="fas fa-envelope"></i>
+                        Unread
+                    </div>
+                    <div class="chat-tab" data-tab="resolved">
+                        <i class="fas fa-check-circle"></i>
+                        Resolved
+                    </div>
+                </div>
+                <div class="chat-list" id="chatList">
+                    <!-- Chat items will be populated here -->
+                </div>
+            </div>
+
+            <div class="chat-content" id="chatContent">
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Messages will be populated here -->
+                </div>
+                <div class="chat-input-container">
+                    <textarea class="chat-input" id="chatMessageInput" placeholder="Type your message..."></textarea>
+                    <button class="chat-send" id="sendChatMessage">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        // Global variables
+        const socket = io("https://foods.shopjani.com", {
+            transports: ["websocket", "polling"],
+            withCredentials: true,
+        });
+        
+        let adminData = {
+            orders: [],
+            customers: [],
+            foods: [],
+            stats: {},
+            chats: {},
+            activeChat: null
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Connect to Socket.IO server
+            socket.emit('admin-connect');
+            
+            // Listen for initial admin data
+            socket.on('admin-init', (data) => {
+                adminData.orders = data.orders;
+                adminData.customers = data.customers;
+                adminData.foods = data.menuItems?.categories?.flatMap(category => 
+                    category.items.map(item => ({
+                        ...item,
+                        category: category.label,
+                        status: 'available'
+                    }))
+                ) || [];
+                adminData.stats = data.stats;
+                
+                initializeUI();
+                updateBadges();
+            });
+            
+            // Listen for real-time updates
+            socket.on('new-order', (order) => {
+                adminData.orders.push(order);
+                updateDashboardMetrics();
+                updateSalesChart();
+                updateBadges();
+                
+                if (document.getElementById('orders').style.display === 'block') {
+                    renderOrdersTable(document.getElementById('orderStatusFilter').value);
+                }
+                
+                showNotification(`New order received: #${order.id}`, 'info');
+                
+                // Add to chat list
+                addChatItem(order);
+            });
+            
+            socket.on('order-updated', (order) => {
+                const index = adminData.orders.findIndex(o => o.id === order.id);
+                if (index !== -1) {
+                    adminData.orders[index] = order;
+                    updateDashboardMetrics();
+                    updateSalesChart();
+                    updateBadges();
+                    
+                    if (document.getElementById('orders').style.display === 'block') {
+                        renderOrdersTable(document.getElementById('orderStatusFilter').value);
+                    }
+                }
+            });
+            
+            socket.on('food-updated', (food) => {
+                const index = adminData.foods.findIndex(f => f.id === food.id);
+                if (index !== -1) {
+                    adminData.foods[index] = food;
+                    if (document.getElementById('foods').style.display === 'block') {
+                        renderFoodsTable();
+                    }
+                }
+            });
+            
+            socket.on('chat-notification', ({ roomId, message }) => {
+                if (!adminData.chats[roomId]) {
+                    adminData.chats[roomId] = [];
+                }
+                
+                // Mark as unread if not currently viewing this chat
+                if (adminData.activeChat !== roomId) {
+                    const chatItem = document.querySelector(`.chat-item[data-chat-id="${roomId}"]`);
+                    if (chatItem) {
+                        chatItem.classList.add('unread');
+                        let unreadCount = parseInt(chatItem.querySelector('.chat-unread')?.textContent || '0');
+                        if (!chatItem.querySelector('.chat-unread')) {
+                            const unreadBadge = document.createElement('span');
+                            unreadBadge.className = 'chat-unread';
+                            unreadBadge.textContent = '1';
+                            chatItem.appendChild(unreadBadge);
+                        } else {
+                            chatItem.querySelector('.chat-unread').textContent = unreadCount + 1;
+                        }
+                    }
+                }
+                
+                updateUnreadCount();
+            });
+            
+            socket.on('new-message', ({ roomId, message }) => {
+                if (!adminData.chats[roomId]) {
+                    adminData.chats[roomId] = [];
+                }
+                
+                adminData.chats[roomId].push(message);
+                
+                // If this chat is currently active, show the message
+                if (adminData.activeChat === roomId) {
+                    renderChatMessages(roomId);
+                }
+            });
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Initial data fetch if socket doesn't provide it
+            fetchInitialData();
+        });
+
+        function fetchInitialData() {
+            // Fetch all initial data if not received via socket
+            Promise.all([
+                fetch('/api/admin/orders').then(res => res.json()),
+                fetch('/api/admin/customers').then(res => res.json()),
+                fetch('/api/admin/foods').then(res => res.json()),
+                fetch('/api/admin/stats').then(res => res.json())
+            ]).then(([orders, customers, foods, stats]) => {
+                adminData.orders = orders.orders || orders;
+                adminData.customers = customers;
+                adminData.foods = foods;
+                adminData.stats = stats;
+                
+                initializeUI();
+                updateBadges();
+            }).catch(error => {
+                console.error('Error fetching initial data:', error);
+                showNotification('Error loading data. Please refresh.', 'error');
+            });
+        }
+
+        function initializeUI() {
+            renderOrdersTable();
+            renderCustomersTable();
+            renderFoodsTable();
+            renderMessagesTable();
+            initSalesChart();
+            updateDashboardMetrics();
+            
+            // Initialize chats from orders
+            adminData.orders.forEach(order => {
+                addChatItem(order);
+            });
+        }
+
+        function setupEventListeners() {
+            // Toggle Sidebar on Mobile
+            const hamburger = document.getElementById('hamburger');
+            const sidebar = document.getElementById('sidebar');
+
+            hamburger.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+            });
+
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', (e) => {
+                if (window.innerWidth < 992 && 
+                    !sidebar.contains(e.target) && 
+                    !hamburger.contains(e.target) && 
+                    sidebar.classList.contains('active')) {
+                    sidebar.classList.remove('active');
+                }
+            });
+
+            // Switch Between Content Sections
+            const menuItems = document.querySelectorAll('.menu-item');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            menuItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    menuItems.forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+                    
+                    contentSections.forEach(section => {
+                        section.style.display = 'none';
+                    });
+                    
+                    const target = item.getAttribute('data-target');
+                    document.getElementById(target).style.display = 'block';
+                    
+                    if (window.innerWidth < 992) {
+                        sidebar.classList.remove('active');
+                    }
+                    
+                    if (target === 'dashboard') {
+                        updateSalesChart();
+                        updateDashboardMetrics();
+                    }
+                });
+            });
+
+            // Order filters
+            document.getElementById('orderStatusFilter').addEventListener('change', function() {
+                renderOrdersTable(this.value);
+            });
+
+            document.getElementById('orderTimeFilter').addEventListener('change', function() {
+                filterOrdersByTime(this.value);
+            });
+
+            document.getElementById('orderSearch').addEventListener('input', function() {
+                filterOrdersBySearch(this.value);
+            });
+
+            document.getElementById('deliveryToggle').addEventListener('change', function() {
+                renderOrdersTable(document.getElementById('orderStatusFilter').value);
+            });
+
+            // Customer filters
+            document.getElementById('customerTypeFilter').addEventListener('change', function() {
+                renderCustomersTable(this.value, document.getElementById('customerSearch').value);
+            });
+
+            document.getElementById('customerSearch').addEventListener('input', function() {
+                renderCustomersTable(document.getElementById('customerTypeFilter').value, this.value);
+            });
+
+            // Food filters
+            document.getElementById('foodCategoryFilter').addEventListener('change', function() {
+                renderFoodsTable(this.value, document.getElementById('foodStatusFilter').value, document.getElementById('foodSearch').value);
+            });
+
+            document.getElementById('foodStatusFilter').addEventListener('change', function() {
+                renderFoodsTable(document.getElementById('foodCategoryFilter').value, this.value, document.getElementById('foodSearch').value);
+            });
+
+            document.getElementById('foodSearch').addEventListener('input', function() {
+                renderFoodsTable(document.getElementById('foodCategoryFilter').value, document.getElementById('foodStatusFilter').value, this.value);
+            });
+
+            // Message filter
+            document.getElementById('messageStatusFilter').addEventListener('change', function() {
+                renderMessagesTable(this.value, document.getElementById('messageSearch').value);
+            });
+
+            document.getElementById('messageSearch').addEventListener('input', function() {
+                renderMessagesTable(document.getElementById('messageStatusFilter').value, this.value);
+            });
+
+            // Chat functionality
+            document.getElementById('supportChatBtn').addEventListener('click', toggleChatContainer);
+            document.getElementById('closeChatContainer').addEventListener('click', toggleChatContainer);
+            document.getElementById('backToChatList').addEventListener('click', showChatList);
+            document.getElementById('sendChatMessage').addEventListener('click', sendChatMessage);
+            
+            // Handle Enter key in chat input
+            document.getElementById('chatMessageInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendChatMessage();
+                }
+            });
+
+            // Chat tabs
+            document.querySelectorAll('.chat-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.chat-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    renderChatList(this.getAttribute('data-tab'));
+                });
+            });
+
+            // Close modals when clicking outside
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.remove('active');
+                    }
+                });
+            });
+        }
+
+        function renderOrdersTable(filter = 'all') {
+            const tbody = document.getElementById('ordersTableBody');
+            tbody.innerHTML = '';
+            
+            let filteredOrders = [...adminData.orders];
+            const isDeliveryView = document.getElementById('deliveryToggle').checked;
+            
+            if (filter !== 'all') {
+                if (filter === 'birthday') {
+                    filteredOrders = filteredOrders.filter(order => order.isBirthday);
+                } else {
+                    filteredOrders = filteredOrders.filter(order => order.status === filter);
+                }
+            }
+            
+            if (isDeliveryView) {
+                filteredOrders = filteredOrders.filter(order => order.status === 'pending' || order.status === 'delivering');
+            }
+            
+            if (filteredOrders.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <i class="fas fa-shopping-cart"></i>
+                            <h3>No orders found</h3>
+                            <p>Try changing your filters</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            filteredOrders.forEach(order => {
+                const row = document.createElement('tr');
+                
+                if (order.isBirthday) {
+                    row.classList.add('birthday-row');
+                }
+                
+                let formattedDate = `${order.date}-${order.month}-${order.year}`;
+                const today = new Date().getDate();
+                const thisMonth = new Date().getMonth() + 1;
+                const thisYear = new Date().getFullYear();
+
+                if (order.date === today && order.month === thisMonth && order.year === thisYear) {
+                    formattedDate = 'Today';
+                } else if (order.date === today - 1 && order.month === thisMonth && order.year === thisYear) {
+                    formattedDate = 'Yesterday';
+                }
+                
+                const totalItems = order.items.reduce((sum, item) => sum + item.quantity, 0);
+                const orderTotal = order.total || order.items.reduce((sum, item) => sum + ((item.price - (item.discount || 0)) * item.quantity), 0);
+                const paymentMethod = order.payment || order.payment_method;
+                const transactionCode = order.transactionCode;
+                
+                let statusBadge;
+                let statusIcon = '';
+                if (order.status === 'completed') {
+                    statusBadge = `<span class="status completed">Completed</span>`;
+                } else if (order.status === 'pending') {
+                    statusBadge = `<span class="status pending">Pending</span>`;
+                } else if (order.status === 'delivering') {
+                    statusBadge = `<span class="status delivering">Delivering</span>`;
+                } else if (order.status === 'delivered') {
+                    statusBadge = `<span class="status completed">Delivered</span>`;
+                } else {
+                    statusBadge = `<span class="status cancelled">Cancelled</span>`;
+                }
+                
+                let actionButtons = `
+                    <button class="action-btn view" onclick="openOrderModal('${order.id}')">
+                        <i class="fas fa-eye"></i>
+                        <span class="tooltip">View Details</span>
+                    </button>`;
+                
+                if (order.status === 'pending') {
+                    actionButtons += `
+                    <button class="action-btn process" onclick="processOrder('${order.id}')">
+                        <i class="fas fa-play"></i>
+                        <span class="tooltip">Process Order</span>
+                    </button>`;
+                } else if (order.status === 'delivering') {
+                    actionButtons += `
+                    <button class="action-btn complete" onclick="completeOrder('${order.id}')">
+                        <i class="fas fa-check"></i>
+                        <span class="tooltip">Complete Order</span>
+                    </button>`;
+                }
+                
+                actionButtons += `
+                <button class="action-btn notify" onclick="notifyDelivery('${order.id}','${order.firstname}')">
+                    <i class="fas fa-bell"></i>
+                    <span class="tooltip">Notify Customer</span>
+                </button>`;
+               
+                row.innerHTML = `
+                    <td>
+                        <div style="font-weight: 500;">#JKN-${order.id}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-light);">${order.date}-${order.month}-${order.year}</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 500;">${order.firstname} ${order.lastname}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-light);">${order.phone || 'N/A'}</div>
+                    </td>
+                    <td>${formattedDate}</td>
+                    <td>${totalItems}</td>
+                    <td style="font-weight: 600;">KSh ${orderTotal.toLocaleString()}</td>
+                    <td>${paymentMethod}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <div class="table-actions">${actionButtons}</div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderCustomersTable(filter = 'all', searchTerm = '') {
+            const tbody = document.getElementById('customersTableBody');
+            tbody.innerHTML = '';
+            
+            let filteredCustomers = [...adminData.customers];
+            
+            if (filter === 'vip') {
+                filteredCustomers = filteredCustomers.filter(c => c.isVIP);
+            } else if (filter === 'new') {
+                const oneMonthAgo = new Date();
+                oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+                filteredCustomers = filteredCustomers.filter(c => new Date(c.lastOrder) > oneMonthAgo);
+            } else if (filter === 'birthday') {
+                const today = new Date();
+                filteredCustomers = filteredCustomers.filter(c => {
+                    const bday = new Date(c.birthday);
+                    return bday.getDate() === today.getDate() && 
+                           bday.getMonth() === today.getMonth();
+                });
+            }
+            
+            if (searchTerm) {
+                const term = searchTerm.toLowerCase();
+                filteredCustomers = filteredCustomers.filter(c => 
+                    c.name.toLowerCase().includes(term) || 
+                    c.email.toLowerCase().includes(term) ||
+                    c.phone.includes(term)
+                );
+            }
+            
+            if (filteredCustomers.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <i class="fas fa-users"></i>
+                            <h3>No customers found</h3>
+                            <p>Try changing your filters</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            filteredCustomers.forEach(customer => {
+                const row = document.createElement('tr');
+                
+                const bday = new Date(customer.birthday);
+                const today = new Date();
+                const isBirthday = bday.getDate() === today.getDate() && 
+                                  bday.getMonth() === today.getMonth();
+                
+                if (isBirthday) {
+                    row.classList.add('birthday-row');
+                }
+                
+                const lastOrderDate = customer.lastOrder ? new Date(customer.lastOrder).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric'
+                }) : 'Never';
+                
+                row.innerHTML = `
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <img src="https://randomuser.me/api/portraits/${customer.id % 2 === 0 ? 'women' : 'men'}/${Math.abs(customer.id % 100)}.jpg" 
+                                 style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;">
+                            <span style="font-weight: 500;">${customer.name}</span>
+                        </div>
+                    </td>
+                    <td>${customer.email}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.orders || customer.orderCount || 0}</td>
+                    <td style="font-weight: 600;">KSh ${(customer.spent || 0).toLocaleString()}</td>
+                    <td>${lastOrderDate}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="action-btn view" onclick="viewCustomer('${customer.id}')">
+                                <i class="fas fa-eye"></i>
+                                <span class="tooltip">View Details</span>
+                            </button>
+                            <button class="action-btn edit" onclick="editCustomer('${customer.id}')">
+                                <i class="fas fa-edit"></i>
+                                <span class="tooltip">Edit Customer</span>
+                            </button>
+                            ${isBirthday ? `
+                            <button class="action-btn offer" onclick="sendBirthdayOffer('${customer.id}')">
+                                <i class="fas fa-gift"></i>
+                                <span class="tooltip">Send Birthday Offer</span>
+                            </button>` : ''}
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderFoodsTable(categoryFilter = 'all', statusFilter = 'all', searchTerm = '') {
+            const tbody = document.getElementById('foodsTableBody');
+            tbody.innerHTML = '';
+            
+            let filteredFoods = [...adminData.foods];
+            
+            if (categoryFilter !== 'all') {
+                filteredFoods = filteredFoods.filter(food => 
+                    food.category.toLowerCase().includes(categoryFilter) || 
+                    food.categoryId === categoryFilter
+                );
+            }
+            
+            if (statusFilter !== 'all') {
+                filteredFoods = filteredFoods.filter(food => food.status === statusFilter);
+            }
+            
+            if (searchTerm) {
+                const term = searchTerm.toLowerCase();
+                filteredFoods = filteredFoods.filter(food => 
+                    food.name.toLowerCase().includes(term) ||
+                    (food.description && food.description.toLowerCase().includes(term))
+                );
+            }
+            
+            if (filteredFoods.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i class="fas fa-utensils"></i>
+                            <h3>No food items found</h3>
+                            <p>Try changing your filters or add a new item</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            filteredFoods.forEach(food => {
+                const row = document.createElement('tr');
+                
+                let statusBadge;
+                if (food.status === 'available') {
+                    statusBadge = '<span class="status completed">Available</span>';
+                } else if (food.status === 'unavailable') {
+                    statusBadge = '<span class="status cancelled">Out of Stock</span>';
+                } else {
+                    statusBadge = '<span class="status pending">Low Stock</span>';
+                }
+                
+                row.innerHTML = `
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            ${food.image ? `<img src="${food.image}" style="width: 40px; height: 40px; border-radius: 4px; object-fit: cover;">` : ''}
+                            <span style="font-weight: 500;">${food.name}</span>
+                        </div>
+                    </td>
+                    <td>${food.category}</td>
+                    <td style="font-weight: 600;">KSh ${food.price}</td>
+                    <td>KSh ${food.discount || 0}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="action-btn edit" onclick="editFood('${food.id}')">
+                                <i class="fas fa-edit"></i>
+                                <span class="tooltip">Edit Item</span>
+                            </button>
+                            <button class="action-btn ${food.status === 'available' ? 'delete' : 'complete'}" 
+                                onclick="toggleAvailability('${food.id}')">
+                                <i class="fas fa-${food.status === 'available' ? 'ban' : 'check'}"></i>
+                                <span class="tooltip">${food.status === 'available' ? 'Disable Item' : 'Enable Item'}</span>
+                            </button>
+                            <button class="action-btn destroy" onclick="deleteFood('${food.id}')">
+                                <i class="fas fa-trash"></i>
+                                <span class="tooltip">Delete Item</span>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderMessagesTable(filter = 'all', searchTerm = '') {
+            const tbody = document.getElementById('messagesTableBody');
+            tbody.innerHTML = '';
+            
+            // Simulated messages - in a real app, this would fetch from adminData.messages
+            let filteredMessages = adminData.customers.map(customer => ({
+                id: customer.id,
+                customerId: customer.id,
+                date: new Date().toISOString(),
+                subject: 'Sample message',
+                message: `Message from ${customer.name}`,
+                status: Math.random() > 0.5 ? 'unread' : 'resolved'
+            })).filter(msg => 
+                filter === 'all' || msg.status === filter
+            );
+            
+            if (searchTerm) {
+                const term = searchTerm.toLowerCase();
+                filteredMessages = filteredMessages.filter(message => 
+                    message.message.toLowerCase().includes(term) ||
+                    message.subject.toLowerCase().includes(term)
+                );
+            }
+            
+            if (filteredMessages.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <i class="fas fa-comments"></i>
+                            <h3>No messages found</h3>
+                            <p>Try changing your filters</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            filteredMessages.forEach(message => {
+                const customer = adminData.customers.find(c => c.id === message.customerId) || { name: 'Unknown' };
+                const row = document.createElement('tr');
+                
+                const formattedDate = new Date(message.date).toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                let statusBadge;
+                if (message.status === 'unread') {
+                    statusBadge = '<span class="status pending">Unread</span>';
+                } else if (message.status === 'resolved') {
+                    statusBadge = '<span class="status completed">Resolved</span>';
+                } else {
+                    statusBadge = '<span class="status delivering">Read</span>';
+                }
+                
+                row.innerHTML = `
+                    <td>${formattedDate}</td>
+                    <td>
+                        <div style="font-weight: 500;">${customer.name}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-light);">${customer.email || 'N/A'}</div>
+                    </td>
+                    <td>${message.message}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="action-btn view" onclick="viewMessage('${message.id}')">
+                                <i class="fas fa-eye"></i>
+                                <span class="tooltip">View Message</span>
+                            </button>
+                            ${message.status === 'unread' ? `
+                            <button class="action-btn edit" onclick="replyToMessage('${message.id}')">
+                                <i class="fas fa-reply"></i>
+                                <span class="tooltip">Reply</span>
+                            </button>` : ''}
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function addChatItem(order) {
+            if (!adminData.chats[order.id]) {
+                adminData.chats[order.id] = [];
+            }
+            
+            // Update chat list if it's visible
+            if (document.getElementById('chatContainer').classList.contains('active')) {
+                renderChatList(document.querySelector('.chat-tab.active').getAttribute('data-tab'));
+            }
+        }
+
+        function renderChatList(filter = 'all') {
+            const chatList = document.getElementById('chatList');
+            chatList.innerHTML = '';
+            
+            const chatData = Object.keys(adminData.chats).map(chatId => {
+                const order = adminData.orders.find(o => o.id == chatId);
+                if (!order) return null;
+                
+                return {
+                    id: order.id,
+                    customerId: order.userId || `customer-${order.id}`,
+                    customerName: `${order.firstname} ${order.lastname}`,
+                    lastMessage: adminData.chats[chatId].length > 0 
+                        ? adminData.chats[chatId][adminData.chats[chatId].length - 1].text
+                        : `Regarding order #${order.id}`,
+                    lastMessageTime: new Date(order.createdAt || order.date),
+                    unreadCount: Math.floor(Math.random() * 3), // Simulated
+                    status: ['unread', 'read', 'resolved'][Math.floor(Math.random() * 3)]
+                };
+            }).filter(chat => chat !== null);
+            
+            let filteredChats = [...chatData];
+            
+            if (filter === 'unread') {
+                filteredChats = filteredChats.filter(chat => chat.unreadCount > 0);
+            } else if (filter === 'resolved') {
+                filteredChats = filteredChats.filter(chat => chat.status === 'resolved');
+            }
+            
+            if (filteredChats.length === 0) {
+                chatList.innerHTML = `
+                    <div class="empty-state" style="padding: 2rem 1rem;">
+                        <i class="fas fa-comments"></i>
+                        <h3>No conversations</h3>
+                        <p>${filter === 'unread' ? 'No unread messages' : 'Start a conversation with a customer'}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredChats.forEach(chat => {
+                const chatItem = document.createElement('div');
+                chatItem.className = `chat-item ${chat.unreadCount > 0 ? 'unread' : ''}`;
+                chatItem.setAttribute('data-chat-id', chat.id);
+                
+                const lastMessageTime = chat.lastMessageTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                chatItem.innerHTML = `
+                    <img src="https://randomuser.me/api/portraits/${chat.customerId % 2 === 0 ? 'women' : 'men'}/${Math.abs(chat.customerId % 100)}.jpg" class="chat-avatar">
+                    <div class="chat-info">
+                        <div class="chat-name">
+                            <span>${chat.customerName}</span>
+                            <span class="chat-time">${lastMessageTime}</span>
+                        </div>
+                        <div class="chat-preview">${chat.lastMessage}</div>
+                    </div>
+                    ${chat.unreadCount > 0 ? `<span class="chat-unread">${chat.unreadCount}</span>` : ''}
+                `;
+                
+                chatItem.addEventListener('click', () => openChat(chat.id));
+                chatList.appendChild(chatItem);
+            });
+            
+            updateUnreadCount();
+        }
+
+        function openChat(chatId) {
+            const order = adminData.orders.find(o => o.id == chatId);
+            if (!order) return;
+            
+            adminData.activeChat = chatId;
+            
+            // Mark as read
+            const chatItem = document.querySelector(`.chat-item[data-chat-id="${chatId}"]`);
+            if (chatItem) {
+                chatItem.classList.remove('unread');
+                const unreadBadge = chatItem.querySelector('.chat-unread');
+                if (unreadBadge) {
+                    unreadBadge.remove();
+                }
+            }
+            
+            // Update UI
+            document.getElementById('homeList').style.display = 'none';
+            document.getElementById('chatContent').style.display = 'flex';
+            document.getElementById('backToChatList').style.display = 'block';
+            document.getElementById('chatTitle').innerHTML = `
+                <i class="fas fa-user"></i>
+                ${order.firstname} ${order.lastname}
+            `;
+            
+            // Render messages
+            renderChatMessages(chatId);
+            
+            // Focus on input
+            setTimeout(() => {
+                document.getElementById('chatMessageInput').focus();
+            }, 100);
+        }
+
+        function renderChatMessages(chatId) {
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.innerHTML = '';
+            
+            const messages = adminData.chats[chatId] || [];
+            
+            if (messages.length === 0) {
+                messagesContainer.innerHTML = `
+                    <div class="empty-state" style="padding: 2rem 1rem;">
+                        <i class="fas fa-comment"></i>
+                        <h3>No messages yet</h3>
+                        <p>Start the conversation</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            messages.forEach(message => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `chat-message ${message.sender === 'admin' ? 'sent' : 'received'}`;
+                
+                const messageTime = new Date(message.time || Date.now()).toLocaleTimeString([], { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                messageDiv.innerHTML = `
+                    <div>${message.text}</div>
+                    <div class="message-time">${messageTime}</div>
+                `;
+                
+                messagesContainer.appendChild(messageDiv);
+            });
+            
+            // Scroll to bottom
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function initSalesChart() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            const now = new Date();
+            const labels = [];
+            const data = [];
+            
+            // Last 7 days
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(now);
+                date.setDate(date.getDate() - i);
+                labels.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+                
+                const daySales = adminData.orders
+                    .filter(order => {
+                        const orderDate = new Date(order.date);
+                        return orderDate.toDateString() === date.toDateString();
+                    })
+                    .reduce((total, order) => total + (order.total || 0), 0);
+                
+                data.push(daySales);
+            }
+            
+            window.salesChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Sales (KSh)',
+                        data,
+                        backgroundColor: 'rgba(46, 139, 87, 0.1)',
+                        borderColor: 'rgba(46, 139, 87, 1)',
+                        borderWidth: 2,
+                        pointRadius: 4,
+                        pointBackgroundColor: 'rgba(46, 139, 87, 1)',
+                        pointHoverRadius: 6,
+                        pointHitRadius: 12,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'KSh ' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+            
+            document.querySelectorAll('.chart-period').forEach(period => {
+                period.addEventListener('click', function() {
+                    document.querySelectorAll('.chart-period').forEach(p => p.classList.remove('active'));
+                    this.classList.add('active');
+                    updateSalesChart(this.getAttribute('data-period'));
+                });
+            });
+        }
+
+        function updateSalesChart(period = 'week') {
+            if (!window.salesChart) return;
+            
+            const now = new Date();
+            let labels = [];
+            let chartData = [];
+            
+            if (period === 'week') {
+                // Last 7 days
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(now);
+                    date.setDate(date.getDate() - i);
+                    labels.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+                    
+                    const daySales = adminData.orders
+                        .filter(order => {
+                            const orderDate = new Date(order.date);
+                            return orderDate.toDateString() === date.toDateString();
+                        })
+                        .reduce((total, order) => total + (order.total || 0), 0);
+                    
+                    chartData.push(daySales);
+                }
+            } else if (period === 'month') {
+                // Days in current month
+                const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                for (let i = 1; i <= daysInMonth; i += 2) { // Show every other day for better readability
+                    labels.push(i);
+                    
+                    const daySales = adminData.orders
+                        .filter(order => {
+                            const orderDate = new Date(order.date);
+                            return orderDate.getDate() === i && 
+                                   orderDate.getMonth() === now.getMonth() && 
+                                   orderDate.getFullYear() === now.getFullYear();
+                        })
+                        .reduce((total, order) => total + (order.total || 0), 0);
+                    
+                    chartData.push(daySales);
+                }
+            } else { // year
+                // Months of the year
+                labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                chartData = labels.map((month, index) => {
+                    return adminData.orders
+                        .filter(order => {
+                            const orderDate = new Date(order.date);
+                            return orderDate.getMonth() === index && 
+                                   orderDate.getFullYear() === now.getFullYear();
+                        })
+                        .reduce((total, order) => total + (order.total || 0), 0);
+                });
+            }
+            
+            window.salesChart.data.labels = labels;
+            window.salesChart.data.datasets[0].data = chartData;
+            window.salesChart.update();
+            
+            const total = chartData.reduce((sum, val) => sum + val, 0);
+            
+            document.getElementById('dailySalesTotal').textContent = 
+                period === 'week' ? `Weekly: KSh ${total.toLocaleString()}` :
+                period === 'month' ? `Monthly: KSh ${total.toLocaleString()}` :
+                `Annual: KSh ${total.toLocaleString()}`;
+        }
+
+        function updateDashboardMetrics() {
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            
+            // New orders (today)
+            const newOrders = adminData.orders.filter(order => {
+                const orderDate = new Date(order.date);
+                return orderDate >= today && order.status === 'pending';
+            }).length;
+            
+            // Pending orders
+            const pendingOrders = adminData.orders.filter(order => order.status === 'pending').length;
+            
+            // Delivering orders
+            const deliveringOrders = adminData.orders.filter(order => order.status === 'delivering').length;
+            
+            // Completed orders
+            const completedOrders = adminData.orders.filter(order => order.status === 'completed').length;
+            
+            // Active users (customers who ordered in last 30 days)
+            const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+            const activeUsers = [...new Set(adminData.orders
+                .filter(order => new Date(order.date) > thirtyDaysAgo)
+                .map(order => order.userId))].length;
+            
+            // Birthdays today
+            const birthdaysToday = adminData.customers.filter(customer => {
+                const bday = new Date(customer.birthday);
+                return bday.getDate() === now.getDate() && 
+                       bday.getMonth() === now.getMonth();
+            }).length;
+            
+            // Update DOM
+            document.getElementById('newOrders').textContent = newOrders;
+            document.getElementById('pendingOrders').textContent = pendingOrders;
+            document.getElementById('deliveringOrders').textContent = deliveringOrders;
+            document.getElementById('completedOrders').textContent = completedOrders;
+            document.getElementById('activeUsers').textContent = activeUsers;
+            document.getElementById('birthdaysToday').textContent = birthdaysToday;
+            
+            updateBadges();
+        }
+
+        function updateBadges() {
+            // Update sidebar badges
+            const pendingOrders = adminData.orders.filter(order => order.status === 'pending').length;
+            const pendingBadge = document.getElementById('pendingOrdersBadge');
+            if (pendingOrders > 0) {
+                pendingBadge.textContent = pendingOrders;
+                pendingBadge.style.display = 'flex';
+            } else {
+                pendingBadge.style.display = 'none';
+            }
+            
+            // Update unread messages badge (simulated)
+            const unreadMessages = Math.floor(Math.random() * 10); // Simulated
+            const messagesBadge = document.getElementById('unreadMessagesBadge');
+            if (unreadMessages > 0) {
+                messagesBadge.textContent = unreadMessages;
+                messagesBadge.style.display = 'flex';
+            } else {
+                messagesBadge.style.display = 'none';
+            }
+        }
+
+        function openOrderModal(orderId) {
+            const order = adminData.orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            // Set order details
+            document.getElementById('orderId').textContent = order.id;
+            document.getElementById('customerName').textContent = `${order.firstname} ${order.lastname}`;
+            document.getElementById('customerPhone').textContent = order.phone || 'N/A';
+            document.getElementById('deliveryAddress').textContent = order.address || 'N/A';
+            document.getElementById('packagingInstructions').textContent = order.instructions || 'None';
+            document.getElementById('orderDate').textContent = `${order.date}-${order.month}-${order.year} at ${order.time}`;
+
+            // Set order status
+            const statusElement = document.querySelector('#orderModal .status');
+            statusElement.className = 'status';
+            statusElement.classList.add(order.status);
+            statusElement.innerHTML = order.status === 'completed' ? 'Completed' :
+                                   order.status === 'pending' ? 'Pending' :
+                                   order.status === 'delivering' ? 'Delivering' :
+                                   'Cancelled';
+
+            // Populate order items
+            const orderItemsBody = document.getElementById('orderItemsBody');
+            orderItemsBody.innerHTML = '';
+
+            let subtotal = 0;
+            order.items.forEach(item => {
+                const totalPrice = (item.price - (item.discount || 0)) * item.quantity;
+                subtotal += totalPrice;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.quantity}</td>
+                    <td>KSh ${item.price}</td>
+                    <td>KSh ${item.discount || 0}</td>
+                    <td>KSh ${totalPrice}</td>
+                `;
+                orderItemsBody.appendChild(row);
+            });
+
+            // Update totals
+            const deliveryFee = order.deliveryFee || 0;
+            document.getElementById('orderSubtotal').textContent = `KSh ${subtotal}`;
+            document.getElementById('orderDeliveryFee').textContent = `KSh ${deliveryFee}`;
+            document.getElementById('orderTotal').textContent = `KSh ${subtotal + deliveryFee}`;
+
+            // Show modal
+            document.getElementById('orderModal').classList.add('active');
+        }
+
+        function toggleAvailability(foodId) {
+            const food = adminData.foods.find(f => f.id == foodId);
+            if (!food) return;
+
+            const newStatus = food.status === 'available' ? 'unavailable' : 'available';
+            
+            // Show confirmation dialog
+            if (confirm(`Are you sure you want to mark "${food.name}" as ${newStatus}?`)) {
+                fetch(`/api/toggle-food-availability/${foodId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        food.status = newStatus;
+                        socket.emit('food-status-changed', { foodId, status: newStatus });
+                        
+                        if (newStatus === 'available') {
+                            showNotification(`${food.name} is now available`, 'success');
+                        } else {
+                            showNotification(`${food.name} marked as out of stock`, 'warning');
+                        }
+                        
+                        renderFoodsTable();
+                    } else {
+                        showNotification(`Failed to update status for ${food.name}`, 'error');
+                    }
+                })
+                .catch(err => {
+                    console.error('Error updating food status:', err);
+                    showNotification('Failed to update food status', 'error');
+                });
+            }
+        }
+
+        function deleteFood(foodId) {
+            const food = adminData.foods.find(f => f.id == foodId);
+            if (!food) return;
+            
+            if (confirm(`Are you sure you want to delete "${food.name}"? This action cannot be undone.`)) {
+                // In a real implementation, this would be an API call
+                adminData.foods = adminData.foods.filter(f => f.id != foodId);
+                socket.emit('delete-food', { foodId });
+                showNotification(`${food.name} has been deleted from the menu`, 'success');
+                renderFoodsTable();
+            }
+        }
+
+        function processOrder(orderId) {
+            if (confirm('Mark this order as processing?')) {
+                fetch(`/api/orders-update/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ status: 'delivering' })
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        const order = adminData.orders.find(o => o.id === orderId);
+                        if (order) {
+                            order.status = 'delivering';
+                        }
+                        socket.emit('order-processed', { orderId });
+                        showNotification(`Order #${orderId} is now being delivered`, 'success');
+                        renderOrdersTable();
+                        updateDashboardMetrics();
+                    }
+                });
+            }
+        }
+
+        function notifyDelivery(orderId, customerFirstname) {
+            fetch(`/api/orders-update/${orderId}/status`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ status: 'delivered' })
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    const order = adminData.orders.find(o => o.id === orderId);
+                    if (order) {
+                        order.status = 'delivered';
+                    }
+                    socket.emit('order-delivered', { orderId });
+                    showNotification(`Customer ${customerFirstname} has been notified about delivery`, 'success');
+                    renderOrdersTable();
+                    updateDashboardMetrics();
+                }
+            });
+        }
+
+        function completeOrder(orderId) {
+            if (confirm('Mark this order as completed?')) {
+                fetch(`/api/orders-update/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ status: 'completed' })
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        const order = adminData.orders.find(o => o.id === orderId);
+                        if (order) {
+                            order.status = 'completed';
+                        }
+                        socket.emit('order-completed', { orderId });
+                        showNotification(`Order #${orderId} has been completed`, 'success');
+                        renderOrdersTable();
+                        updateDashboardMetrics();
+                    }
+                });
+            }
+        }
+
+        function refreshDashboard() {
+            showNotification('Refreshing dashboard...', 'info');
+            fetchInitialData();
+        }
+
+        function showNotification(message, type = 'success') {
+            const toast = document.getElementById('customToast');
+            const icon = toast.querySelector('i');
+            toast.querySelector('#toastMessage').textContent = message;
+            toast.className = 'custom-toast visible ' + type;
+
+            // Set icon based on type
+            switch(type) {
+                case 'success':
+                    icon.className = 'fas fa-check-circle';
+                    icon.style.color = 'var(--success)';
+                    break;
+                case 'error':
+                    icon.className = 'fas fa-exclamation-circle';
+                    icon.style.color = 'var(--danger)';
+                    break;
+                case 'warning':
+                    icon.className = 'fas fa-exclamation-triangle';
+                    icon.style.color = 'var(--warning)';
+                    break;
+                case 'info':
+                    icon.className = 'fas fa-info-circle';
+                    icon.style.color = 'var(--info)';
+                    break;
+            }
+            
+            setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 3000);
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function navigateToOrders(filter) {
+            document.querySelector('.menu-item[data-target="orders"]').click();
+            document.getElementById('orderStatusFilter').value = filter;
+            renderOrdersTable(filter);
+        }
+
+        function navigateToCustomers(filter) {
+            document.querySelector('.menu-item[data-target="customers"]').click();
+            document.getElementById('customerTypeFilter').value = filter;
+            renderCustomersTable(filter);
+        }
+
+        function showActiveUsers() {
+            navigateToCustomers('new');
+        }
+
+        function toggleChatContainer() {
+            const container = document.getElementById('chatContainer');
+            container.classList.toggle('active');
+            
+            if (container.classList.contains('active')) {
+                showChatList();
+            }
+        }
+
+        function showChatList() {
+            adminData.activeChat = null;
+            document.getElementById('homeList').style.display = 'block';
+            document.getElementById('chatContent').style.display = 'none';
+            document.getElementById('backToChatList').style.display = 'none';
+            document.getElementById('chatTitle').innerHTML = `
+                <i class="fas fa-headset"></i>
+                Customer Support
+            `;
+            
+            renderChatList(document.querySelector('.chat-tab.active').getAttribute('data-tab'));
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatMessageInput');
+            const message = input.value.trim();
+            const chatId = adminData.activeChat;
+            
+            if (message && chatId) {
+                const newMessage = {
+                    id: Date.now(),
+                    sender: 'admin',
+                    text: message,
+                    time: new Date()
+                };
+                
+                if (!adminData.chats[chatId]) {
+                    adminData.chats[chatId] = [];
+                }
+                adminData.chats[chatId].push(newMessage);
+                
+                // Emit to server
+                socket.emit('send-message', {
+                    roomId: chatId,
+                    message: newMessage,
+                    sender: 'admin'
+                });
+                
+                // Update UI
+                renderChatMessages(chatId);
+                input.value = '';
+                
+                // Focus back on input
+                input.focus();
+            }
+        }
+
+        function updateUnreadCount() {
+            // Count total unread chats
+            let totalUnread = 0;
+            Object.keys(adminData.chats).forEach(chatId => {
+                const chatItem = document.querySelector(`.chat-item[data-chat-id="${chatId}"]`);
+                if (chatItem && chatItem.classList.contains('unread')) {
+                    const unreadCount = parseInt(chatItem.querySelector('.chat-unread')?.textContent || '1');
+                    totalUnread += unreadCount;
+                }
+            });
+            
+            const badge = document.getElementById('unreadChatCount');
+            badge.textContent = totalUnread > 0 ? totalUnread : '';
+            badge.style.display = totalUnread > 0 ? 'flex' : 'none';
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + K to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                const activeSection = document.querySelector('.content-section[style="display: block;"]');
+                if (activeSection) {
+                    const searchInput = activeSection.querySelector('.search-input');
+                    if (searchInput) {
+                        searchInput.focus();
+                        searchInput.select();
+                    }
+                }
+            }
+            
+            // Escape to close modals or chat
+            if (e.key === 'Escape') {
+                const activeModal = document.querySelector('.modal.active');
+                if (activeModal) {
+                    activeModal.classList.remove('active');
+                }
+                
+                if (document.getElementById('chatContainer').classList.contains('active') && 
+                    document.getElementById('chatContent').style.display === 'flex') {
+                    showChatList();
+                } else if (document.getElementById('chatContainer').classList.contains('active')) {
+                    toggleChatContainer();
+                }
+            }
+        });
+
+        // Helper functions for table filtering
+        function filterOrdersByTime(timeFilter) {
+            // Implementation for time filtering
+            renderOrdersTable(document.getElementById('orderStatusFilter').value);
+        }
+
+        function filterOrdersBySearch(searchTerm) {
+            // Implementation for search filtering
+            renderOrdersTable(document.getElementById('orderStatusFilter').value);
+        }
+    </script>
+</body>
+</html>
