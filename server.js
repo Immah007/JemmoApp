@@ -57,6 +57,10 @@ app.get('/home', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'home.html'));
 });
 
+app.get('/admin2', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin3.html'));
+});
+
 app.get('/admin', (req, res) => {
   const token = req.cookies[ADMIN_AUTH];
   if (!token) return res.sendFile(path.join(__dirname, 'public', 'adminloginfile.html'));
