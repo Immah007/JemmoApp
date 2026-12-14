@@ -47,7 +47,7 @@ app.get('/', (req, res) => {
     if(isAndroidApp){
       res.sendFile(path.join(__dirname, 'public', 'app-interface.html'));
     } else {
-      res.sendFile(path.join(__dirname, 'public', 'index.html'));
+      res.sendFile(path.join(__dirname, 'public', 'storefront.html'));
    }/* } catch (err) {
     res.redirect('/login');
   }*/
