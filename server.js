@@ -34,7 +34,11 @@ app.get('/robots.txt', (req, res) => {
   res.sendFile(path.join(__dirname, 'robots.txt'));
 });
 
+
 // HTML Routes with Auth Checks
+app.get('/storefront', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'storefront.html'));
+});
 app.get('/', (req, res) => {
  /* const token = req.cookies[COOKIE_NAME];
   if (!token) return res.sendFile(path.join(__dirname, 'public', 'userloginfile.html'));
