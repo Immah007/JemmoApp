@@ -4,7 +4,7 @@ const axios = require('axios');
 const nodemailer = require('nodemailer');
 const { Socket } = require('socket.io');
 
-//Setup Email sending route, configured with Zoho...
+/*/Setup Email sending route, configured with Zoho...
 const transporter = nodemailer.createTransport({
   host: 'smtp.zoho.com',  // Zoho SMTP server
   port: 465,              // SSL port
@@ -12,6 +12,13 @@ const transporter = nodemailer.createTransport({
   auth: {
     user: 'no-reply@shopjani.com',  // Your Zoho email address
     pass: 'yqY7xb#007',  // Your Zoho email password or App Password (if using 2FA)
+  },
+});*/
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: 'nodemailer.null@gmail.com',
+    pass: 'duvn fpos qhlg ulxh',
   },
 });
 
