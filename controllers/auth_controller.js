@@ -6,7 +6,7 @@ const nodemailer = require('nodemailer');
 //const { useId } = require('react');
 
 
-// Configure Nodemailer with Zoho SMTP settings
+/*/ Configure Nodemailer with Zoho SMTP settings
 const transporter = nodemailer.createTransport({
   host: 'smtp.zoho.com',
   port: 465,
@@ -15,7 +15,15 @@ const transporter = nodemailer.createTransport({
     user: 'no-reply@shopjani.com',
     pass: 'yqY7xb#007',
   },
+});*/
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: 'nodemailer.null@gmail.com',
+    pass: 'duvn fpos qhlg ulxh',
+  },
 });
+
 
 // Helper function to generate OTP
 const generateOTP = () => {
