@@ -1480,7 +1480,7 @@
             <div class="container hero-inner">
                 <div class="hero-copy">
                     <span class="eyebrow"><i class="fas fa-leaf"></i> Fresh Deliveries kila siku</span>
-                    <h1>Quality poa inaanza na<span>choices poa.</span></h1>
+                    <h1>Quality poa inaanza na <span>choices poa.</span></h1>
                     <p>Chagua grade yenye unapenda ya Mali Fresh, set quantity halafu place your order. Daily availability imeonyeshwa kwa kila product.</p>
                     <div class="hero-meta">
                         <span><i class="fas fa-calendar-day"></i> Daily orders</span>
@@ -1814,9 +1814,9 @@
       // Frontend preview stock only. Replace these demonstration values with
       // authoritative daily stock from the backend during the integration phase.
       const maliProducts = [
-        { id: 'mali-grade-1', name: 'Mali Grade 1', grade: 'Grade 1', price: 200, stockRemaining: 8, description: 'Premium selection with the highest grade.' },
-        { id: 'mali-grade-2', name: 'Mali Grade 2', grade: 'Grade 2', price: 150, stockRemaining: 5, description: 'A balanced everyday choice.' },
-        { id: 'mali-grade-3', name: 'Mali Grade 3', grade: 'Grade 3', price: 100, stockRemaining: 0, description: 'Value grade, with tomorrow preorder available.' }
+        { id: 'mali-grade-1', name: 'Mali Fresh (Grade 1)', grade: 'Grade 1', price: 200, stockRemaining: 8, description: 'Premium selection with the highest grade.' },
+        { id: 'mali-grade-2', name: 'Mali Fresh (Grade 2)', grade: 'Grade 2', price: 150, stockRemaining: 5, description: 'A balanced everyday choice.' },
+        { id: 'mali-grade-3', name: 'Mali Fresh (Grade 3)', grade: 'Grade 3', price: 100, stockRemaining: 0, description: 'Value grade, with tomorrow preorder available.' }
       ];
       const productQuantities = Object.fromEntries(maliProducts.map(product => [product.id, 1]));
 
@@ -1866,9 +1866,9 @@
           const status = getProductStatus(product);
           const qty = productQuantities[product.id] || 1;
           const soldOut = status === 'soldout';
-          const statusText = soldOut ? 'Out of stock today' : (status === 'low' ? 'Limited stock' : 'Available today');
+          const statusText = soldOut ? 'Stock ya leo imeisha' : (status === 'low' ? 'Stock imebaki kidogo' : 'Stock bado iko sahii');
           const stockText = soldOut
-            ? `Today's stock is finished. Preorder for ${formatTomorrowLabel()}.`
+            ? `Stock ya leo imeisha. Preorder ya kesho ${formatTomorrowLabel()}.`
             : `${product.stockRemaining} standard unit${product.stockRemaining === 1 ? '' : 's'} remaining today.`;
           const card = document.createElement('article');
           card.className = 'product-card';
@@ -1961,7 +1961,7 @@
         summaryItems.innerHTML = '';
 
         if (cart.length === 0) {
-          summaryItems.innerHTML = '<div class="empty-message">Your cart is empty</div>';
+          summaryItems.innerHTML = '<div class="empty-message">Cart yako iko empty</div>';
           document.getElementById('checkoutBtn').disabled = true;
         } else {
           cart.forEach((item, index) => {
