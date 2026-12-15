@@ -150,15 +150,15 @@ const signup = async (req, res) => {
 
     // Send verification email
     const mailOptions = {
-      from: '"JaniFoods" <no-reply@shopjani.com>',
+      from: '"JemmoApp" <nodemailer.null@gmail.com>',
       to: email,
-      subject: 'Welcome to JaniFoods',
+      subject: 'Welcome to JemmoApp',
       html: `<!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to JaniFoods</title>
+    <title>Welcome to JemmoApp</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
@@ -306,21 +306,21 @@ const signup = async (req, res) => {
             </div>
             
             <div class="email-body">
-                <p>Hi ${firstName},</p>
+                <p>Niaje ${firstName},</p>
                 
-                <p>Welcome to JaniFoods — where your meal is just for you, not part of a group chat.</p>
+                <p>Karibu JemmoApp — ushafika home mkuu!</p>
                 
-                <p>Finally - no more cluttered, chaotic orders and rushed group chat admin decisions, You've entered convenience! We believe your food should be as personal as you are. No more shouting over messages or worrying if your order got lost in the group chat noise. Here, you're in control — from the first tap to the last bite. Every meal is <b class="bold">made with care</b>, delivered with hygiene, and completely private. No distractions, no compromises. Just you and your cravings!😊</p>
+                <p>This is a test email.</p>
                 
-                <p>It's time to order the way you were meant to — with clarity, convenience, and a touch of comfort. Ready to try the yummy greatness?</p>
+                <p>Test, Test, Test</p>
                 
                 <div class="button-container">
-                    <a href="https://shopjani.com" class="button">Make your First Order</a>
+                    <a href="https://jemmoapp.vercel.app/storefront" class="button">Place your first order</a>
                 </div>
                 
                 <div class="signature">
-                    <p>With care,<br><b>The JaniFoods Team</b><br>Nairobi, KE</p>
-                    <p>Because your meal deserves to be yours. Completely.</p>
+                    <p>Sincerely,<br><b>JemmoApp</b><br>Nairobi, KE</p>
+                    <p>Convenience completely.</p>
                 </div>
             </div>
             
@@ -343,7 +343,7 @@ const signup = async (req, res) => {
             </div>
         </div>
         <div class="copyright">
-                    <p>&copy; 2023 JaniFoods Nairobi. All rights reserved.</p>
+                    <p>&copy; 2026 JemmoApp Nairobi. All rights reserved.</p>
                 </div>
     </div>
 </body>
