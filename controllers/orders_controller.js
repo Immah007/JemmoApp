@@ -177,7 +177,7 @@ const createOrder = async (req, res) => {
 
     res.json({
       success: true,
-      redirectUrl: 'https://jemmoapp.vercel.app/payment-thanks',// response.data.redirect_url,
+      redirectUrl: response.data.redirect_url,
       orderId: order.id,
       message: 'Please complete the payment to finalise your order',
       order: {
