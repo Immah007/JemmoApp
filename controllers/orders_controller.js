@@ -329,12 +329,12 @@ console.log(statusResponse)
 
 
       //Send Notification email....
-      const trackingUrl = 'https://shopjani.com/shop';
-      const supportEmail = 'support@shopease.com';
+      const trackingUrl = 'https://jemmoapp.vercel.app/';
+      const supportEmail = 'admon@jemmoapp.com';
       const mailOptions = {
-        from: '"JaniFoods" <no-reply@shopjani.com>',
+        from: '"JemmoApp" <nodemailer.null@gmail.com>',
         to: completeOrder.email,
-        subject: `Thank you ${completeOrder.firstname} for making today special! We can't wait to do it again!😊`,
+        subject: `Order Confirmed Successfully`,
         html: `<!DOCTYPE html>
 <html>
 <head>
@@ -457,19 +457,19 @@ console.log(statusResponse)
     <div class="container">
         <div class="content">
             <div class="logo-container">
-                <img src="https://asset.cloudinary.com/dzzh65wj4/1904f7bd7292d9e350f34ecc557548fd" alt="JaniFoods Logo" class="logo">
+                <img src="https://asset.cloudinary.com/dzzh65wj4/1904f7bd7292d9e350f34ecc557548fd" alt="JemmoApp Logo" class="logo">
             </div>
             
             <div class="email-body">
-                <p>Thank you ${completeOrder.firstname} for your order,</p>
+                <p>Hi ${completeOrder.firstname},</p>
                 
-                <p>Your order is not just a meal to us - it is a moment, <b class="bold">made with care</b>, crafted with precision, and delivered with heart. We have received your payment, and we are meticulously crafting your order to your desired taste 😉</p>
+                <p>Your order is Completed. Kindly Pick up your order from the store</p>
                  
-                <p>Incase of any issues or queries concerning your order, please feel free to reach out to us via our customer support service. We always sort out stuff! Again, Thank you for letting us be a part of your day!😊 Anytime the cravings hit, we will be ready to make it even more special for you!😁</p>
+                <p>Test, Test</p>
                 
                 <div class="signature">
-                    <p>With special appreciation,<br><b>The JaniFoods Team</b><br>Nairobi, KE</p>
-                    <p>Because once you experience us, it's never quite the same again.</p>
+                    <p>Warmly,<br><b>JemmoApp</b><br>Nairobi, KE</p>
+                    <p>Test Test.</p>
                 </div>
             </div>
             
@@ -490,7 +490,7 @@ console.log(statusResponse)
             </div>
         </div>
         <div class="copyright">
-            <p>&copy; ${new Date().getFullYear()} JaniFoods Nairobi. All rights reserved.</p>
+            <p>&copy; ${new Date().getFullYear()} JemmoApp Nairobi. All rights reserved.</p>
         </div>
     </div>
 </body>
