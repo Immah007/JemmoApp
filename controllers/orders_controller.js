@@ -72,7 +72,7 @@ const createOrder = async (req, res) => {
     }, 0);
 
     const deliveryFee = 0; // 150 KSh in cents
-    const total = 1;// subtotal;
+    const total = subtotal;
     const total_paid = subtotal + deliveryFee;
 
     // Get Pesapal access token
@@ -108,7 +108,7 @@ const createOrder = async (req, res) => {
     const paymentData = {
       id: `JKN-${Date.now().toString().slice(-4)}`,
       currency: 'KES',
-      amount:  total_paid,
+      amount: 1;// total_paid,
       description: 'Payment for purchase...',
       callback_url: 'https://foods.shopjani.com/api/handle-ipn-callback',
       notification_id: 'ef250dfd-e004-4089-84fb-db498e3a9616',
