@@ -110,7 +110,7 @@ const createOrder = async (req, res) => {
       currency: 'KES',
       amount: 1,// total_paid,
       description: 'Payment for purchase...',
-      callback_url: 'https://foods.shopjani.com/api/handle-ipn-callback',
+      callback_url: 'https://jemmoapp.vercel.app/api/handle-ipn-callback',
       notification_id: 'ef250dfd-e004-4089-84fb-db498e3a9616',
       branch: 'JaniFoods Online',
       billing_address: {
