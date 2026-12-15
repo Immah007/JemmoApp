@@ -72,7 +72,7 @@ const createOrder = async (req, res) => {
     }, 0);
 
     const deliveryFee = 0; // 150 KSh in cents
-    const total = subtotal;
+    const total = 1;// subtotal;
     const total_paid = subtotal + deliveryFee;
 
     // Get Pesapal access token
