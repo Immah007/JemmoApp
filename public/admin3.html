@@ -933,7 +933,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Order</th><th>Customer</th><th>Items</th><th>Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+              <tr><th>Order</th><th>Customer</th><th>Items</th><th>Date</th><th>Amount(KES)</th><th>Status</th><th>Actions</th></tr>
             </thead>
             <tbody id="orders-body">
               <!-- populated by JS -->
@@ -1686,7 +1686,7 @@
 
     function formatKES(num) {
       const n = Number(num) || 0;
-      return 'KES ' + n.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return n.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
     function initials(name) {
       return String(name || '').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
