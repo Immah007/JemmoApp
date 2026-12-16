@@ -14,7 +14,7 @@ const pool = new Pool({
 const pool = new Pool({
 
 host: 'ep-sweet-thunder-a50yx78z-pooler.us-east-2.aws.neon.tech',
-database:'jikoni',
+database:'jemmo_app',
 user: 'master_db_owner',
 password: 'FV4RGtQmS6dL',
 
