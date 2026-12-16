@@ -1,0 +1,2155 @@
+<!-- ========== public/admin.html ========== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JemmoApp · Admin Panel</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --green-deep: #0b4b2c;
+      --green-primary: #1c8b4c;
+      --green-accent: #2ecc71;
+      --green-light: #d6f0e2;
+      --green-soft: #eaf9f0;
+      --gray-border: #d9ebe1;
+      --sidebar-bg: #0c3a23;
+      --sidebar-hover: #14532f;
+      --text-muted: #5f8b76;
+      --shadow: 0 8px 24px rgba(0, 40, 15, 0.06);
+    }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f4fbf7;
+      color: #103b2a;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; }
+
+    /* ================= TOP BAR ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gray-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.6rem;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+    .menu-toggle {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--green-soft); color: var(--green-deep);
+      border: 1px solid var(--gray-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; cursor: pointer; flex-shrink: 0;
+      transition: 0.15s;
+    }
+    .menu-toggle:hover { background: var(--green-light); }
+    .topbar-logo {
+      display: flex; align-items: center; gap: 0.55rem;
+      font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em;
+      color: var(--green-deep); white-space: nowrap;
+    }
+    .topbar-logo i {
+      background: var(--green-primary); color: #fff;
+      padding: 0.45rem; border-radius: 10px; font-size: 1rem;
+    }
+    .topbar-badge {
+      background: var(--green-light); color: var(--green-deep);
+      font-size: 0.7rem; font-weight: 700;
+      padding: 0.2rem 0.6rem; border-radius: 100px;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 0.7rem; }
+    .topbar-search {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: #f6fbf8; border: 1px solid var(--gray-border);
+      border-radius: 40px; padding: 0.55rem 1rem;
+    }
+    .topbar-search i { color: var(--text-muted); font-size: 0.9rem; }
+    .topbar-search input {
+      border: none; outline: none; background: transparent;
+      font-family: inherit; font-size: 0.9rem;
+      width: 170px; color: #103b2a;
+    }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: #fff; border: 1px solid var(--gray-border);
+      color: var(--green-deep); font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; position: relative; transition: 0.15s;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--green-soft); }
+    .icon-btn .dot {
+      position: absolute; top: 8px; right: 9px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #e74c3c; border: 2px solid #fff;
+    }
+    .topbar-avatar {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--green-primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.9rem; flex-shrink: 0;
+      border: none; cursor: pointer;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 268px;
+      background: var(--sidebar-bg);
+      color: #d6efe0;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      padding: 1.4rem 1rem;
+      transform: translateX(-100%);
+      transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 20px 0 60px rgba(0, 20, 10, 0.25);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 0.4rem 1.3rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 1.2rem;
+    }
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-weight: 800; font-size: 1.35rem; color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .sidebar-logo i {
+      background: var(--green-accent); color: #08361f;
+      padding: 0.5rem; border-radius: 11px; font-size: 1rem;
+    }
+    .sidebar-close {
+      background: rgba(255,255,255,0.08); border: none;
+      width: 34px; height: 34px; border-radius: 10px;
+      color: #cde9da; font-size: 0.95rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: 0.15s;
+    }
+    .sidebar-close:hover { background: rgba(255,255,255,0.16); }
+
+    .sidebar-section-label {
+      font-size: 0.68rem; text-transform: uppercase;
+      letter-spacing: 0.1em; font-weight: 700;
+      color: #6fa889;
+      padding: 1.2rem 0.9rem 0.5rem;
+    }
+    .sidebar-nav { list-style: none; display: flex; flex-direction: column; gap: 0.2rem; }
+    .sidebar-nav li a {
+      display: flex; align-items: center; gap: 0.85rem;
+      padding: 0.78rem 0.9rem; border-radius: 12px;
+      color: #b9dcc9; font-weight: 500; font-size: 0.95rem;
+      transition: 0.15s;
+      position: relative;
+    }
+    .sidebar-nav li a i { width: 20px; text-align: center; font-size: 1rem; }
+    .sidebar-nav li a:hover { background: var(--sidebar-hover); color: #fff; }
+    .sidebar-nav li a.active {
+      background: var(--green-primary); color: #fff;
+      font-weight: 600;
+      box-shadow: 0 8px 16px -8px rgba(0,0,0,0.4);
+    }
+    .sidebar-badge {
+      margin-left: auto;
+      background: #e74c3c;
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 100px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .sidebar-badge.hidden { display: none; }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .sidebar-avatar {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: var(--green-accent); color: #08361f;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .sidebar-user { min-width: 0; }
+    .sidebar-user strong { display: block; font-size: 0.9rem; color: #fff; }
+    .sidebar-user small { display: block; font-size: 0.75rem; color: #8fbfa7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ================= OVERLAY ================= */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(6, 30, 18, 0.5);
+      backdrop-filter: blur(2px);
+      z-index: 110;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .overlay.show { opacity: 1; pointer-events: auto; }
+
+    /* ================= MAIN ================= */
+    .main {
+      padding: 2rem 2rem 3rem;
+      max-width: 1440px;
+      margin: 0 auto;
+      transition: padding 0.3s;
+    }
+    .page-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem;
+    }
+    .page-head h1 {
+      font-size: 1.8rem; font-weight: 800; letter-spacing: -0.025em;
+      color: var(--green-deep);
+    }
+    .page-head p { color: var(--text-muted); font-size: 0.92rem; margin-top: 0.3rem; }
+    .page-head .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+    .btn {
+      border: none; cursor: pointer; font-family: inherit;
+      border-radius: 12px; font-weight: 600; font-size: 0.9rem;
+      padding: 0.65rem 1.2rem; display: inline-flex;
+      align-items: center; gap: 0.5rem; transition: 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--green-primary); color: #fff;
+      box-shadow: 0 10px 20px -8px rgba(28,139,76,0.5);
+    }
+    .btn-primary:hover { background: #147a3f; }
+    .btn-ghost {
+      background: #fff; color: var(--green-deep);
+      border: 1px solid var(--gray-border);
+    }
+    .btn-ghost:hover { background: var(--green-soft); }
+    .btn-danger {
+      background: #c0392b; color: #fff;
+      box-shadow: 0 10px 20px -8px rgba(192,57,43,0.5);
+    }
+    .btn-danger:hover { background: #a93226; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.8rem;
+    }
+    .stat-card {
+      background: #fff; border: 1px solid var(--gray-border);
+      border-radius: 20px; padding: 1.3rem 1.4rem;
+      box-shadow: var(--shadow);
+    }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
+    .stat-icon {
+      width: 42px; height: 42px; border-radius: 13px;
+      background: var(--green-light); color: var(--green-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.05rem;
+    }
+    .stat-trend { font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem; }
+    .trend-up { color: #199b55; }
+    .trend-down { color: #c0392b; }
+    .stat-value { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; color: var(--green-deep); line-height: 1.1; }
+    .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-top: 0.2rem; }
+
+    /* Panel */
+    .panel {
+      background: #fff; border-radius: 20px;
+      border: 1px solid var(--gray-border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.3rem 1.6rem; gap: 1rem; flex-wrap: wrap;
+      border-bottom: 1px solid var(--gray-border);
+    }
+    .panel-head h2 { font-size: 1.1rem; font-weight: 700; color: var(--green-deep); }
+    .chips { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .chip {
+      padding: 0.35rem 0.9rem; border-radius: 100px;
+      font-size: 0.8rem; font-weight: 600;
+      background: var(--green-soft); color: var(--green-deep);
+      border: 1px solid transparent; cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip.active { background: var(--green-primary); color: #fff; }
+    .chip:hover:not(.active) { border-color: var(--green-primary); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    thead th {
+      text-align: left; font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em;
+      color: var(--text-muted);
+      padding: 0.9rem 1.6rem;
+      background: #f8fdfa;
+      border-bottom: 1px solid var(--gray-border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 1rem 1.6rem; font-size: 0.9rem;
+      border-bottom: 1px solid #eef6f1; vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f6fdf9; }
+    .customer { display: flex; align-items: center; gap: 0.7rem; }
+    .initials {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--green-light); color: var(--green-deep);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.78rem; flex-shrink: 0;
+    }
+    .customer small { display: block; color: var(--text-muted); font-size: 0.78rem; }
+    .status {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.28rem 0.8rem; border-radius: 100px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .status::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: currentColor;
+    }
+    .status.delivered { background: #e2f7ea; color: #157f47; }
+    .status.processing { background: #fff3d6; color: #b97d10; }
+    .status.pending { background: #ffe9e5; color: #c0392b; }
+    .status.shipped { background: #e2f0ff; color: #1f6fb2; }
+    .status.ready { background: #e2f7ea; color: #157f47; }
+    .status.completed { background: #d1f0e0; color: #0b4b2c; }
+    .status.online { background: #e2f7ea; color: #157f47; }
+    .status.offline { background: #ffe9e5; color: #c0392b; }
+    .status.on-delivery { background: #fff3d6; color: #b97d10; }
+    .status.in-stock { background: #e2f7ea; color: #157f47; }
+    .status.out-of-stock { background: #ffe9e5; color: #c0392b; }
+    .status.active { background: #e2f7ea; color: #157f47; }
+    .status.suspended { background: #ffe9e5; color: #c0392b; }
+    .amount { font-weight: 700; color: var(--green-deep); }
+    .row-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .icon-btn-sm {
+      width: 32px; height: 32px; border-radius: 9px;
+      border: 1px solid var(--gray-border); background: #fff;
+      color: var(--text-muted); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; transition: 0.15s;
+    }
+    .icon-btn-sm:hover { background: var(--green-light); color: var(--green-deep); border-color: var(--green-primary); }
+    .icon-btn-sm.danger:hover { background: #ffe9e5; color: #c0392b; border-color: #e5a79e; }
+    .icon-btn-sm.recycle { opacity: 0.6; }
+    .icon-btn-sm.recycle:hover { opacity: 0.8; }
+    .icon-btn-sm.success:hover { background: #e2f7ea; color: #157f47; border-color: #2ecc71; }
+
+    /* Toggle switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #d9ebe1;
+      border-radius: 100px;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      height: 16px; width: 16px;
+      left: 3px; bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch input:checked + .slider { background: #e74c3c; }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+    .toggle-label {
+      font-size: 0.78rem; font-weight: 600; color: var(--text-muted);
+      margin-left: 0.4rem;
+    }
+
+    .panel-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 1.6rem; gap: 0.8rem; flex-wrap: wrap;
+      font-size: 0.85rem; color: var(--text-muted);
+    }
+    .pagination { display: flex; gap: 0.3rem; }
+    .pagination button {
+      min-width: 34px; height: 34px; border-radius: 9px;
+      border: 1px solid var(--gray-border); background: #fff;
+      color: var(--green-deep); font-weight: 600; cursor: pointer;
+      font-size: 0.82rem; transition: 0.15s;
+    }
+    .pagination button:hover { background: var(--green-soft); }
+    .pagination button.active { background: var(--green-primary); color: #fff; border-color: var(--green-primary); }
+
+    /* Sections (hidden/shown) */
+    .section-view { display: none; }
+    .section-view.active { display: block; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Simple content placeholder for other sections */
+    .placeholder-panel {
+      background: #fff; border: 1px solid var(--gray-border);
+      border-radius: 20px; padding: 3.5rem 2rem;
+      text-align: center; box-shadow: var(--shadow);
+    }
+    .placeholder-panel .ph-icon {
+      width: 72px; height: 72px; border-radius: 22px;
+      background: var(--green-soft); color: var(--green-primary);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin-bottom: 1.2rem;
+    }
+    .placeholder-panel h3 { font-size: 1.3rem; font-weight: 700; color: var(--green-deep); margin-bottom: 0.5rem; }
+    .placeholder-panel p { color: var(--text-muted); font-size: 0.95rem; max-width: 420px; margin: 0 auto 1.6rem; }
+
+    /* ================= MODAL ================= */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(6, 30, 18, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 24px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 30px 60px -20px rgba(0, 30, 15, 0.4);
+      border: 1px solid var(--gray-border);
+      animation: modalIn 0.25s ease;
+    }
+    .modal.small { max-width: 520px; }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.4rem 1.8rem;
+      border-bottom: 1px solid var(--gray-border);
+    }
+    .modal-head h3 {
+      font-size: 1.2rem; font-weight: 700; color: var(--green-deep);
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .modal-head h3 i { color: var(--green-primary); }
+    .modal-close {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid var(--gray-border);
+      background: #fff; color: var(--text-muted);
+      cursor: pointer; font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: 0.15s;
+    }
+    .modal-close:hover { background: #ffe9e5; color: #c0392b; border-color: #e5a79e; }
+    .modal-body {
+      padding: 1.6rem 1.8rem;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .detail-item { min-width: 0; }
+    .detail-item .label {
+      font-size: 0.72rem; text-transform: uppercase;
+      letter-spacing: 0.07em; font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+    .detail-item .value {
+      font-size: 0.95rem; font-weight: 600; color: var(--green-deep);
+      word-break: break-word;
+    }
+    .detail-item .value.muted { font-weight: 500; color: var(--text-muted); }
+    .modal-section-title {
+      font-size: 0.82rem; text-transform: uppercase;
+      letter-spacing: 0.07em; font-weight: 700;
+      color: var(--text-muted);
+      margin: 1.4rem 0 0.7rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid #eef6f1;
+    }
+    .modal-items-table {
+      width: 100%; border-collapse: collapse; font-size: 0.88rem;
+    }
+    .modal-items-table th {
+      text-align: left; font-size: 0.7rem; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted);
+      padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--gray-border);
+      font-weight: 700;
+    }
+    .modal-items-table td {
+      padding: 0.6rem 0.7rem; border-bottom: 1px solid #f0f7f3;
+    }
+    .modal-items-table tr:last-child td { border-bottom: none; }
+    .modal-items-table .amount { font-weight: 700; color: var(--green-deep); }
+    .modal-foot {
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 0.6rem; padding: 1.2rem 1.8rem;
+      border-top: 1px solid var(--gray-border);
+      flex-wrap: wrap;
+    }
+    .modal-foot .btn { padding: 0.6rem 1.1rem; font-size: 0.85rem; }
+
+    /* Form styles */
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--gray-border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--green-deep);
+      background: #f9fdfb;
+      outline: none;
+      transition: 0.15s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--green-primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(28,139,76,0.1);
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .form-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* Image upload */
+    .image-upload {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .image-preview {
+      width: 72px; height: 72px;
+      border-radius: 14px;
+      background: var(--green-soft);
+      border: 2px dashed var(--gray-border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .image-preview img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .image-upload input[type="file"] {
+      display: none;
+    }
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--gray-border);
+      background: #fff;
+      color: var(--green-deep);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .upload-btn:hover { background: var(--green-soft); }
+
+    /* Contact options */
+    .contact-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.8rem;
+    }
+    .contact-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1.1rem 0.7rem;
+      border-radius: 16px;
+      border: 1px solid var(--gray-border);
+      background: #f9fdfb;
+      color: var(--green-deep);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      text-align: center;
+    }
+    .contact-option i {
+      font-size: 1.3rem;
+      color: var(--green-primary);
+    }
+    .contact-option:hover {
+      background: var(--green-light);
+      border-color: var(--green-primary);
+    }
+    .contact-option.whatsapp i { color: #25d366; }
+    .contact-option.chat i { color: #1f6fb2; }
+    .contact-option.email i { color: #c0392b; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--green-deep);
+      color: #fff;
+      padding: 0.9rem 1.4rem;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      box-shadow: 0 12px 30px -8px rgba(0,0,0,0.3);
+      z-index: 300;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: 0.3s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast i { color: var(--green-accent); }
+
+    /* ================= RESPONSIVE ================= */
+    @media (min-width: 1025px) {
+      .sidebar { transform: translateX(0); box-shadow: none; }
+      .overlay { display: none; }
+      .main { padding-left: calc(268px + 2rem); }
+      .menu-toggle { display: none; }
+      .sidebar-close { display: none; }
+    }
+    @media (max-width: 1024px) {
+      .main { padding: 1.4rem 1.2rem 2.5rem; }
+      .topbar { padding: 0.7rem 1rem; }
+      .topbar-search { display: none; }
+    }
+    @media (max-width: 640px) {
+      .topbar-logo { font-size: 1.1rem; }
+      .topbar-badge { display: none; }
+      .page-head h1 { font-size: 1.45rem; }
+      .stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+      .stat-value { font-size: 1.45rem; }
+      .panel-head { padding: 1rem 1.1rem; }
+      thead th, tbody td { padding-left: 1.1rem; padding-right: 1.1rem; }
+      .panel-foot { padding: 1rem 1.1rem; }
+      .modal-head, .modal-body, .modal-foot { padding-left: 1.2rem; padding-right: 1.2rem; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- OVERLAY (mobile) -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-logo"><i class="fas fa-box-open"></i> JemmoApp</div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="sidebar-section-label">Overview</div>
+    <ul class="sidebar-nav">
+      <li><a href="#" data-section="dashboard" class="active"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+      <li><a href="#" data-section="analytics"><i class="fas fa-chart-line"></i> Analytics</a></li>
+    </ul>
+
+    <div class="sidebar-section-label">Operations</div>
+    <ul class="sidebar-nav">
+      <li><a href="#" data-section="orders"><i class="fas fa-shopping-bag"></i> Orders <span class="sidebar-badge hidden" id="orders-badge">0</span></a></li>
+      <li><a href="#" data-section="products"><i class="fas fa-boxes-stacked"></i> Products</a></li>
+      <li><a href="#" data-section="delivery"><i class="fas fa-truck-fast"></i> Delivery</a></li>
+    </ul>
+
+    <div class="sidebar-section-label">Management</div>
+    <ul class="sidebar-nav">
+      <li><a href="#" data-section="customers"><i class="fas fa-users"></i> Customers</a></li>
+      <li><a href="#" data-section="admins"><i class="fas fa-user-shield"></i> Admins</a></li>
+      <li><a href="#" data-section="settings"><i class="fas fa-gear"></i> Settings</a></li>
+    </ul>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-avatar">AD</div>
+      <div class="sidebar-user">
+        <strong>Admin</strong>
+        <small>admin@jemmo.app</small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuToggle" aria-label="Open sidebar"><i class="fas fa-bars"></i></button>
+      <div class="topbar-logo"><i class="fas fa-box-open"></i> JemmoApp</div>
+      <span class="topbar-badge">Super Admin</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-search">
+        <i class="fas fa-magnifying-glass"></i>
+        <input type="text" placeholder="Search orders, products…" />
+      </div>
+      <button class="icon-btn" title="Notifications">
+        <i class="fas fa-bell"></i>
+        <span class="dot"></span>
+      </button>
+      <button class="topbar-avatar" title="Account">AD</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="section-view active" id="view-dashboard">
+      <div class="page-head">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Welcome back — here's what's happening with JemmoApp today.</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost"><i class="fas fa-calendar-days"></i> Today</button>
+          <button class="btn btn-primary" data-add="order"><i class="fas fa-plus"></i> New order</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon"><i class="fas fa-shopping-cart"></i></span>
+            <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i> 12.4%</span>
+          </div>
+          <div class="stat-value" id="dash-total-orders">0</div>
+          <div class="stat-label">Total orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon"><i class="fas fa-gears"></i></span>
+            <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i> 8.1%</span>
+          </div>
+          <div class="stat-value" id="dash-processing">0</div>
+          <div class="stat-label">Processing</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon"><i class="fas fa-coins"></i></span>
+            <span class="stat-trend trend-up"><i class="fas fa-arrow-up"></i> 5.7%</span>
+          </div>
+          <div class="stat-value" id="dash-revenue">KES 0</div>
+          <div class="stat-label">Revenue today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-icon"><i class="fas fa-user-plus"></i></span>
+            <span class="stat-trend trend-down"><i class="fas fa-arrow-down"></i> 1.2%</span>
+          </div>
+          <div class="stat-value" id="dash-customers">0</div>
+          <div class="stat-label">New customers</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Recent orders</h2>
+          <div class="chips">
+            <span class="chip active">All</span>
+            <span class="chip">Pending</span>
+            <span class="chip">Processing</span>
+            <span class="chip">Shipped</span>
+            <span class="chip">Delivered</span>
+            <span class="chip">Ready</span>
+            <span class="chip">Completed</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th><th>Customer</th><th>Items</th><th>Date</th><th>Amount</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-orders-body">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-foot">
+          <span id="dashboard-orders-count">Showing 1–5 of 0 orders</span>
+          <div class="pagination">
+            <button><i class="fas fa-chevron-left"></i></button>
+            <button class="active">1</button>
+            <button>2</button>
+            <button>3</button>
+            <button><i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ORDERS ============ -->
+    <section class="section-view" id="view-orders">
+      <div class="page-head">
+        <div>
+          <h1>Orders</h1>
+          <p>Manage, filter, and track every customer order in one place.</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost"><i class="fas fa-file-export"></i> Export</button>
+          <button class="btn btn-primary" data-add="order"><i class="fas fa-plus"></i> New order</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-icon"><i class="fas fa-hourglass-half"></i></span></div>
+          <div class="stat-value" id="orders-stat-pending">0</div>
+          <div class="stat-label">Pending orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-icon"><i class="fas fa-gears"></i></span></div>
+          <div class="stat-value" id="orders-stat-processing">0</div>
+          <div class="stat-label">Processing</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-icon"><i class="fas fa-truck-fast"></i></span></div>
+          <div class="stat-value" id="orders-stat-shipped">0</div>
+          <div class="stat-label">Shipped</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span class="stat-icon"><i class="fas fa-circle-check"></i></span></div>
+          <div class="stat-value" id="orders-stat-completed">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>All orders</h2>
+          <div class="chips">
+            <span class="chip active">All</span>
+            <span class="chip">Pending</span>
+            <span class="chip">Processing</span>
+            <span class="chip">Shipped</span>
+            <span class="chip">Delivered</span>
+            <span class="chip">Ready</span>
+            <span class="chip">Completed</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Order</th><th>Customer</th><th>Items</th><th>Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="orders-body">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-foot">
+          <span id="orders-count">Showing 1–0 of 0 orders</span>
+          <div class="pagination">
+            <button><i class="fas fa-chevron-left"></i></button>
+            <button class="active">1</button><button>2</button><button>3</button>
+            <button><i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCTS ============ -->
+    <section class="section-view" id="view-products">
+      <div class="page-head">
+        <div><h1>Products</h1><p>Manage your catalogue, stock levels and pricing.</p></div>
+        <div class="actions"><button class="btn btn-primary" data-add="product"><i class="fas fa-plus"></i> Add product</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Product catalogue</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="products-body">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-foot">
+          <span id="products-count">Showing 1–0 of 0 products</span>
+          <div class="pagination">
+            <button class="active">1</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DELIVERY ============ -->
+    <section class="section-view" id="view-delivery">
+      <div class="page-head">
+        <div><h1>Delivery</h1><p>Track riders, assign deliveries, and monitor performance.</p></div>
+        <div class="actions"><button class="btn btn-primary" data-add="courier"><i class="fas fa-user-plus"></i> Add courier</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Couriers</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Courier</th><th>Phone</th><th>Active Deliveries</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="couriers-body">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-foot">
+          <span id="couriers-count">Showing 1–0 of 0 couriers</span>
+          <div class="pagination">
+            <button class="active">1</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CUSTOMERS ============ -->
+    <section class="section-view" id="view-customers">
+      <div class="page-head">
+        <div><h1>Customers</h1><p>View customer profiles, order history, and support tickets.</p></div>
+        <div class="actions"><button class="btn btn-ghost"><i class="fas fa-file-export"></i> Export</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Customer directory</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Customer</th><th>Email</th><th>Orders</th><th>Total Spent</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="customers-body">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-foot">
+          <span id="customers-count">Showing 1–0 of 0 customers</span>
+          <div class="pagination">
+            <button><i class="fas fa-chevron-left"></i></button>
+            <button class="active">1</button><button>2</button><button>3</button>
+            <button><i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ADMINS ============ -->
+    <section class="section-view" id="view-admins">
+      <div class="page-head">
+        <div><h1>Admins</h1><p>Manage staff accounts, roles and permissions.</p></div>
+        <div class="actions"><button class="btn btn-primary" data-add="admin"><i class="fas fa-user-plus"></i> Add admin</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Administrators</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Admin</th><th>Email</th><th>Role</th><th>Last Active</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="admins-body">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-foot">
+          <span id="admins-count">Showing 1–0 of 0 admins</span>
+          <div class="pagination">
+            <button class="active">1</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ANALYTICS ============ -->
+    <section class="section-view" id="view-analytics">
+      <div class="page-head">
+        <div><h1>Analytics</h1><p>Understand sales trends, delivery times, and growth.</p></div>
+        <div class="actions"><button class="btn btn-ghost"><i class="fas fa-calendar-days"></i> Last 30 days</button></div>
+      </div>
+      <div class="placeholder-panel">
+        <div class="ph-icon"><i class="fas fa-chart-line"></i></div>
+        <h3>Performance analytics</h3>
+        <p>Revenue charts, order volume, delivery KPIs, and customer retention metrics — all in one view.</p>
+        <button class="btn btn-primary"><i class="fas fa-chart-simple"></i> View report</button>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="section-view" id="view-settings">
+      <div class="page-head">
+        <div><h1>Settings</h1><p>Configure your store, delivery zones, and account preferences.</p></div>
+      </div>
+      <div class="placeholder-panel">
+        <div class="ph-icon"><i class="fas fa-gear"></i></div>
+        <h3>Store settings</h3>
+        <p>Manage operating hours, delivery zones, payment methods, and notification preferences.</p>
+        <button class="btn btn-primary"><i class="fas fa-sliders"></i> Open settings</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= ORDER MODAL ================= -->
+  <div class="modal-backdrop" id="modal-order">
+    <div class="modal">
+      <div class="modal-head">
+        <h3><i class="fas fa-receipt"></i> Order <span id="order-modal-id"></span></h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div class="detail-item"><div class="label">Customer</div><div class="value" id="order-modal-customer"></div></div>
+          <div class="detail-item"><div class="label">Email</div><div class="value muted" id="order-modal-email"></div></div>
+          <div class="detail-item"><div class="label">Status</div><div class="value" id="order-modal-status"></div></div>
+          <div class="detail-item"><div class="label">Date</div><div class="value" id="order-modal-date"></div></div>
+          <div class="detail-item"><div class="label">Fulfillment</div><div class="value" id="order-modal-fulfillment"></div></div>
+          <div class="detail-item"><div class="label">Total</div><div class="value" id="order-modal-total"></div></div>
+        </div>
+
+        <div class="modal-section-title">Items</div>
+        <table class="modal-items-table">
+          <thead><tr><th>Product</th><th>Qty</th><th>Price</th></tr></thead>
+          <tbody id="order-modal-items"></tbody>
+        </table>
+
+        <div class="modal-section-title">Delivery Details</div>
+        <div class="detail-grid">
+          <div class="detail-item"><div class="label">Address</div><div class="value" id="order-modal-address"></div></div>
+          <div class="detail-item"><div class="label">Payment Method</div><div class="value" id="order-modal-payment"></div></div>
+          <div class="detail-item"><div class="label">Courier</div><div class="value" id="order-modal-courier"></div></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Close</button>
+        <button class="btn btn-primary" id="order-edit-trigger"><i class="fas fa-pen"></i> Edit / Update Status</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ORDER EDIT MODAL ================= -->
+  <div class="modal-backdrop" id="modal-order-edit">
+    <div class="modal small">
+      <div class="modal-head">
+        <h3><i class="fas fa-pen-to-square"></i> Update Order <span id="order-edit-id"></span></h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Current Status</label>
+          <div id="order-edit-current-status"></div>
+        </div>
+        <div class="form-group">
+          <label>Move to next status</label>
+          <select id="order-edit-status-select">
+            <option value="">Select new status…</option>
+          </select>
+          <div class="form-hint" id="order-edit-status-hint"></div>
+        </div>
+        <div class="form-group">
+          <label>Note to customer (optional)</label>
+          <textarea id="order-edit-note" placeholder="e.g. Your order is on the way and will arrive in 20 minutes."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Cancel</button>
+        <button class="btn btn-primary" id="order-edit-save"><i class="fas fa-check"></i> Confirm Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PRODUCT MODAL ================= -->
+  <div class="modal-backdrop" id="modal-product">
+    <div class="modal">
+      <div class="modal-head">
+        <h3><i class="fas fa-box"></i> Product <span id="product-modal-id"></span></h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div class="detail-item"><div class="label">Name</div><div class="value" id="product-modal-name"></div></div>
+          <div class="detail-item"><div class="label">Category</div><div class="value" id="product-modal-category"></div></div>
+          <div class="detail-item"><div class="label">Price</div><div class="value" id="product-modal-price"></div></div>
+          <div class="detail-item"><div class="label">Stock</div><div class="value" id="product-modal-stock"></div></div>
+          <div class="detail-item"><div class="label">SKU</div><div class="value muted" id="product-modal-sku"></div></div>
+          <div class="detail-item"><div class="label">Status</div><div class="value" id="product-modal-status"></div></div>
+        </div>
+        <div class="modal-section-title">Description</div>
+        <p style="font-size:0.9rem; color:var(--text-muted); line-height:1.6;" id="product-modal-desc"></p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Close</button>
+        <button class="btn btn-primary"><i class="fas fa-pen"></i> Edit Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= COURIER MODAL ================= -->
+  <div class="modal-backdrop" id="modal-courier">
+    <div class="modal">
+      <div class="modal-head">
+        <h3><i class="fas fa-truck-fast"></i> Courier <span id="courier-modal-id"></span></h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div class="detail-item"><div class="label">Name</div><div class="value" id="courier-modal-name"></div></div>
+          <div class="detail-item"><div class="label">Email</div><div class="value muted" id="courier-modal-email"></div></div>
+          <div class="detail-item"><div class="label">Phone</div><div class="value" id="courier-modal-phone"></div></div>
+          <div class="detail-item"><div class="label">Status</div><div class="value" id="courier-modal-status"></div></div>
+          <div class="detail-item"><div class="label">Active Deliveries</div><div class="value" id="courier-modal-deliveries"></div></div>
+          <div class="detail-item"><div class="label">Vehicle</div><div class="value" id="courier-modal-vehicle"></div></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Close</button>
+        <button class="btn btn-primary"><i class="fas fa-pen"></i> Edit Courier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CUSTOMER MODAL ================= -->
+  <div class="modal-backdrop" id="modal-customer">
+    <div class="modal">
+      <div class="modal-head">
+        <h3><i class="fas fa-user"></i> Customer <span id="customer-modal-id"></span></h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div class="detail-item"><div class="label">Name</div><div class="value" id="customer-modal-name"></div></div>
+          <div class="detail-item"><div class="label">Email</div><div class="value muted" id="customer-modal-email"></div></div>
+          <div class="detail-item"><div class="label">Phone</div><div class="value" id="customer-modal-phone"></div></div>
+          <div class="detail-item"><div class="label">Orders</div><div class="value" id="customer-modal-orders"></div></div>
+          <div class="detail-item"><div class="label">Total Spent</div><div class="value" id="customer-modal-total"></div></div>
+          <div class="detail-item"><div class="label">Joined</div><div class="value muted" id="customer-modal-joined"></div></div>
+        </div>
+        <div class="modal-section-title">Recent Orders</div>
+        <table class="modal-items-table">
+          <thead><tr><th>Order</th><th>Date</th><th>Amount</th></tr></thead>
+          <tbody id="customer-modal-recent"></tbody>
+        </table>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Close</button>
+        <button class="btn btn-primary" id="customer-contact-trigger"><i class="fas fa-envelope"></i> Contact Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONTACT CUSTOMER MODAL ================= -->
+  <div class="modal-backdrop" id="modal-contact">
+    <div class="modal small">
+      <div class="modal-head">
+        <h3><i class="fas fa-address-book"></i> Contact <span id="contact-modal-name"></span></h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.2rem;">
+          Choose how you'd like to reach this customer. Each option opens the relevant app or link directly.
+        </p>
+        <div class="contact-options">
+          <a class="contact-option" id="contact-phone" href="#">
+            <i class="fas fa-phone"></i>
+            <span>Call</span>
+          </a>
+          <a class="contact-option email" id="contact-email" href="#">
+            <i class="fas fa-envelope"></i>
+            <span>Email</span>
+          </a>
+          <a class="contact-option whatsapp" id="contact-whatsapp" href="#" target="_blank" rel="noopener">
+            <i class="fab fa-whatsapp"></i>
+            <span>WhatsApp</span>
+          </a>
+          <a class="contact-option chat" id="contact-chat" href="#">
+            <i class="fas fa-comments"></i>
+            <span>Chat</span>
+          </a>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN MODAL ================= -->
+  <div class="modal-backdrop" id="modal-admin">
+    <div class="modal">
+      <div class="modal-head">
+        <h3><i class="fas fa-user-shield"></i> Admin <span id="admin-modal-id"></span></h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div class="detail-item"><div class="label">Name</div><div class="value" id="admin-modal-name"></div></div>
+          <div class="detail-item"><div class="label">Email</div><div class="value muted" id="admin-modal-email"></div></div>
+          <div class="detail-item"><div class="label">Role</div><div class="value" id="admin-modal-role"></div></div>
+          <div class="detail-item"><div class="label">Last Active</div><div class="value" id="admin-modal-lastactive"></div></div>
+          <div class="detail-item"><div class="label">Status</div><div class="value" id="admin-modal-status"></div></div>
+        </div>
+        <div class="modal-section-title">Permissions</div>
+        <div class="detail-grid">
+          <div class="detail-item"><div class="label">Orders</div><div class="value" id="admin-modal-perm-orders"></div></div>
+          <div class="detail-item"><div class="label">Products</div><div class="value" id="admin-modal-perm-products"></div></div>
+          <div class="detail-item"><div class="label">Customers</div><div class="value" id="admin-modal-perm-customers"></div></div>
+          <div class="detail-item"><div class="label">Admins</div><div class="value" id="admin-modal-perm-admins"></div></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Close</button>
+        <button class="btn btn-ghost"><i class="fas fa-key"></i> Reset Password</button>
+        <button class="btn btn-primary"><i class="fas fa-pen"></i> Edit Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SUSPEND CONFIRM MODAL ================= -->
+  <div class="modal-backdrop" id="modal-suspend">
+    <div class="modal small">
+      <div class="modal-head">
+        <h3><i class="fas fa-triangle-exclamation" style="color:#e74c3c;"></i> Suspend Admin</h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.95rem; line-height:1.6; color:var(--green-deep);">
+          Are you sure you want to suspend <strong id="suspend-admin-name"></strong>?
+        </p>
+        <p style="font-size:0.88rem; line-height:1.6; color:var(--text-muted); margin-top:0.8rem;">
+          They will immediately lose access to the admin panel and won't be able to view any data or make changes.
+          If you don't want to suspend them, simply cancel or close this dialog.
+        </p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Cancel</button>
+        <button class="btn btn-danger" id="suspend-confirm-btn"><i class="fas fa-ban"></i> Suspend Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADD MODALS ================= -->
+  <!-- Add Order -->
+  <div class="modal-backdrop" id="modal-add-order">
+    <div class="modal small">
+      <div class="modal-head">
+        <h3><i class="fas fa-plus"></i> New Order</h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Customer name</label>
+            <input type="text" id="add-order-customer" placeholder="e.g. Ama Serwaa" />
+          </div>
+          <div class="form-group">
+            <label>Customer email</label>
+            <input type="email" id="add-order-email" placeholder="e.g. ama@example.com" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Fulfillment</label>
+            <select id="add-order-fulfillment">
+              <option value="Doorstep Delivery">Doorstep Delivery</option>
+              <option value="Store Pickup">Store Pickup</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Amount (KES)</label>
+            <input type="number" id="add-order-amount" placeholder="0.00" step="0.01" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Items summary</label>
+          <input type="text" id="add-order-items" placeholder="e.g. 2 items" />
+        </div>
+        <div class="form-hint">New orders start as <strong>Pending</strong> until payment is confirmed.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Cancel</button>
+        <button class="btn btn-primary" id="add-order-save"><i class="fas fa-check"></i> Create Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Product -->
+  <div class="modal-backdrop" id="modal-add-product">
+    <div class="modal small">
+      <div class="modal-head">
+        <h3><i class="fas fa-plus"></i> Add Product</h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Product name</label>
+          <input type="text" id="add-product-name" placeholder="e.g. Organic Honey 500g" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="add-product-category">
+              <option>Fresh Produce</option>
+              <option>Beverages</option>
+              <option>Bakery</option>
+              <option>Dairy &amp; Eggs</option>
+              <option>Pantry</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Price (KES)</label>
+            <input type="number" id="add-product-price" placeholder="0.00" step="0.01" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Stock</label>
+            <input type="number" id="add-product-stock" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label>SKU</label>
+            <input type="text" id="add-product-sku" placeholder="Auto-generated" disabled />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Product image</label>
+          <div class="image-upload">
+            <div class="image-preview" id="add-product-image-preview">
+              <i class="fas fa-image"></i>
+            </div>
+            <input type="file" id="add-product-image" accept="image/*" />
+            <label for="add-product-image" class="upload-btn">
+              <i class="fas fa-upload"></i> Upload image
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="add-product-desc" placeholder="Short product description…"></textarea>
+        </div>
+        <div class="form-hint">SKU is generated automatically by the system.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Cancel</button>
+        <button class="btn btn-primary" id="add-product-save"><i class="fas fa-check"></i> Add Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Courier -->
+  <div class="modal-backdrop" id="modal-add-courier">
+    <div class="modal small">
+      <div class="modal-head">
+        <h3><i class="fas fa-plus"></i> Add Courier</h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full name</label>
+            <input type="text" id="add-courier-name" placeholder="e.g. Yaw Mensah" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="add-courier-email" placeholder="e.g. yaw.m@jemmo.app" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" id="add-courier-phone" placeholder="e.g. +254 700 000 000" />
+          </div>
+          <div class="form-group">
+            <label>Vehicle</label>
+            <select id="add-courier-vehicle">
+              <option>Motorbike</option>
+              <option>Bicycle</option>
+              <option>Car</option>
+              <option>Van</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Initial status</label>
+          <select id="add-courier-status">
+            <option value="Online">Online</option>
+            <option value="Offline">Offline</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Cancel</button>
+        <button class="btn btn-primary" id="add-courier-save"><i class="fas fa-check"></i> Add Courier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Customer -->
+  <div class="modal-backdrop" id="modal-add-customer">
+    <div class="modal small">
+      <div class="modal-head">
+        <h3><i class="fas fa-plus"></i> Add Customer</h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full name</label>
+            <input type="text" id="add-customer-name" placeholder="e.g. Akua Mensah" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="add-customer-email" placeholder="e.g. akua@example.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" id="add-customer-phone" placeholder="e.g. +254 700 000 000" />
+        </div>
+        <div class="form-hint">The customer will start with 0 orders and KES 0.00 spent.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Cancel</button>
+        <button class="btn btn-primary" id="add-customer-save"><i class="fas fa-check"></i> Add Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Admin -->
+  <div class="modal-backdrop" id="modal-add-admin">
+    <div class="modal small">
+      <div class="modal-head">
+        <h3><i class="fas fa-plus"></i> Add Admin</h3>
+        <button class="modal-close" data-close-modal><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full name</label>
+            <input type="text" id="add-admin-name" placeholder="e.g. Nana Adjei" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="add-admin-email" placeholder="e.g. nana.a@jemmo.app" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="add-admin-role">
+            <option value="Super Admin">Super Admin</option>
+            <option value="Order Manager">Order Manager</option>
+            <option value="Support">Support</option>
+          </select>
+        </div>
+        <div class="form-hint">Permissions are applied automatically based on the selected role.</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-modal>Cancel</button>
+        <button class="btn btn-primary" id="add-admin-save"><i class="fas fa-check"></i> Add Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"><i class="fas fa-circle-check"></i> <span id="toast-msg"></span></div>
+
+  <script>
+    // ============ SIDEBAR ============
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebarClose = document.getElementById('sidebarClose');
+
+    function openSidebar() {
+      sidebar.classList.add('open');
+      overlay.classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    menuToggle.addEventListener('click', openSidebar);
+    sidebarClose.addEventListener('click', closeSidebar);
+    overlay.addEventListener('click', closeSidebar);
+
+    document.querySelectorAll('.sidebar-nav a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 1024) closeSidebar();
+      });
+    });
+
+    // Section switching
+    const navLinks = document.querySelectorAll('.sidebar-nav a');
+    const views = document.querySelectorAll('.section-view');
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = link.dataset.section;
+        if (!target) return;
+
+        navLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+
+        views.forEach(v => v.classList.remove('active'));
+        const view = document.getElementById('view-' + target);
+        if (view) view.classList.add('active');
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sidebar.classList.contains('open')) closeSidebar();
+    });
+
+    // ============ TOAST ============
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    // ============ API BASE & HELPERS ============
+    const API_BASE = ''; // same origin — adjust if backend lives elsewhere
+
+    async function apiGet(path) {
+      const res = await fetch(API_BASE + path, { credentials: 'include' });
+      if (!res.ok) throw new Error('GET ' + path + ' → ' + res.status);
+      return res.json();
+    }
+    async function apiPut(path, body) {
+      const res = await fetch(API_BASE + path, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('PUT ' + path + ' → ' + res.status);
+      return res.json();
+    }
+    async function apiPost(path, body) {
+      const res = await fetch(API_BASE + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('POST ' + path + ' → ' + res.status);
+      return res.json();
+    }
+
+    // ============ DATA (real backend) ============
+    let orders = {};      // keyed by order id, normalised from backend JSON
+    let customers = {};   // keyed by customer id, normalised from backend JSON
+
+    // Status flow (matches JemmoApp business rules)
+    const STATUS_FLOW = {
+      'Pending': ['Processing'],
+      'Processing': ['Delivered', 'Ready'],
+      'Shipped': ['Delivered'],
+      'Delivered': ['Completed'],
+      'Ready': ['Completed'],
+      'Completed': []
+    };
+
+    // Map backend status → our display status
+    function normaliseOrderStatus(backendStatus) {
+      if (!backendStatus) return 'Pending';
+      const s = String(backendStatus).toLowerCase();
+      if (s === 'pending' || s === 'new' || s === 'awaiting_payment') return 'Pending';
+      if (s === 'processing' || s === 'confirmed' || s === 'paid') return 'Processing';
+      if (s === 'shipping' || s === 'shipped' || s === 'delivering') return 'Shipped';
+      if (s === 'delivered') return 'Delivered';
+      if (s === 'ready' || s === 'ready_for_pickup') return 'Ready';
+      if (s === 'completed' || s === 'complete' || s === 'done') return 'Completed';
+      if (s === 'cancelled' || s === 'canceled') return 'Cancelled';
+      // title-case fallback
+      return String(backendStatus).charAt(0).toUpperCase() + String(backendStatus).slice(1);
+    }
+
+    // Map our display status → backend status
+    function backendOrderStatus(displayStatus) {
+      const s = String(displayStatus).toLowerCase();
+      if (s === 'pending') return 'pending';
+      if (s === 'processing') return 'processing';
+      if (s === 'shipped') return 'delivering';
+      if (s === 'delivered') return 'delivered';
+      if (s === 'ready') return 'ready';
+      if (s === 'completed') return 'completed';
+      if (s === 'cancelled') return 'cancelled';
+      return s;
+    }
+
+    // ============ NORMALISERS (from foodstore_admin.html JSON) ============
+    // Backend order shape (Jikoni/foodstore):
+    // { id, firstname, lastname, phone, address, instructions, date, month, year, time,
+    //   status, payment_method, transaction_code, total, items: [{ selection: [{ id, name, price, discount, quantity }], quantity }] }
+    function normaliseOrder(raw) {
+      const id = String(raw.id != null ? raw.id : raw._id || '');
+      const firstname = raw.firstname || raw.first_name || '';
+      const lastname = raw.lastname || raw.last_name || '';
+      const customerName = (raw.customer || raw.customer_name || (firstname + ' ' + lastname).trim() || ('Customer ' + id)).trim();
+      const email = raw.email || raw.customer_email || (raw.user && raw.user.email) || '';
+      const status = normaliseOrderStatus(raw.status);
+
+      // Build date string from date/month/year if present, else createdAt
+      let dateStr = '';
+      if (raw.date && raw.month && raw.year) {
+        const d = new Date(raw.year, raw.month - 1, raw.date);
+        dateStr = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      } else if (raw.createdAt || raw.created_at) {
+        const d = new Date(raw.createdAt || raw.created_at);
+        dateStr = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      // Flatten items (handle nested group.selection)
+      let items = [];
+      let totalItems = 0;
+      let subtotalNum = 0;
+      if (Array.isArray(raw.items)) {
+        raw.items.forEach(group => {
+          if (group && Array.isArray(group.selection)) {
+            const groupQty = group.quantity || 1;
+            group.selection.forEach(item => {
+              const qty = (item.quantity || 1) * groupQty;
+              const priceNum = Number(item.price) || 0;
+              const discountNum = Number(item.discount) || 0;
+              totalItems += qty;
+              subtotalNum += (priceNum - discountNum) * qty;
+              items.push({
+                name: item.name || 'Item',
+                qty,
+                price: formatKES(priceNum),
+                priceNum,
+                discountNum
+              });
+            });
+          } else if (group && (group.name || group.price != null)) {
+            const qty = Number(group.quantity) || 1;
+            const priceNum = Number(group.price) || 0;
+            const discountNum = Number(group.discount) || 0;
+            totalItems += qty;
+            subtotalNum += (priceNum - discountNum) * qty;
+            items.push({
+              name: group.name || 'Item',
+              qty,
+              price: formatKES(priceNum),
+              priceNum,
+              discountNum
+            });
+          }
+        });
+      }
+
+      const deliveryFeeNum = Number(raw.delivery_fee != null ? raw.delivery_fee : raw.deliveryFee) || 0;
+      // Prefer explicit total if backend sent it; else compute
+      let totalNum = Number(raw.total);
+      if (!isFinite(totalNum) || totalNum <= 0) {
+        totalNum = subtotalNum + deliveryFeeNum;
+      }
+      const totalStr = raw.total != null && String(raw.total).trim() !== '' && isFinite(Number(raw.total))
+        ? formatKES(Number(raw.total))
+        : formatKES(totalNum);
+
+      const fulfillment = raw.fulfillment
+        || raw.fulfillment_type
+        || raw.delivery_method
+        || (raw.address ? 'Doorstep Delivery' : 'Store Pickup');
+
+      return {
+        id,
+        customer: customerName,
+        email,
+        status,
+        date: dateStr,
+        fulfillment,
+        total: totalStr,
+        address: raw.address || (fulfillment === 'Store Pickup' ? 'Store pickup — JemmoApp Hub' : 'To be confirmed'),
+        payment: raw.payment_method || raw.payment || 'N/A',
+        courier: raw.courier || raw.courier_name || (fulfillment === 'Store Pickup' ? 'N/A' : 'Unassigned'),
+        items,
+        itemCount: totalItems || items.length
+      };
+    }
+
+    // Backend customer shape (from /api/admin/customers):
+    // { id, name, email, phone, address, birthday, orders / orderCount, spent, lastOrder }
+    function normaliseCustomer(raw) {
+      const id = String(raw.id != null ? raw.id : raw._id || '');
+      const name = raw.name || ((raw.firstname || '') + ' ' + (raw.lastname || '')).trim() || ('Customer ' + id);
+      const email = raw.email || '';
+      const phone = raw.phone || raw.phone_number || '';
+
+      // Prefer explicit orders/orderCount; else count from loaded orders by email
+      let orderCount = raw.orders != null ? raw.orders
+                     : raw.orderCount != null ? raw.orderCount
+                     : raw.order_count != null ? raw.order_count
+                     : null;
+      if (orderCount == null) {
+        orderCount = Object.values(orders).filter(o => email && o.email === email).length;
+      }
+
+      // Prefer explicit spent; else sum from loaded orders by email
+      let spentNum = Number(raw.spent);
+      if (!isFinite(spentNum)) {
+        spentNum = Object.values(orders)
+          .filter(o => email && o.email === email)
+          .reduce((sum, o) => sum + (parseFloat(String(o.total).replace(/[^0-9.]/g, '')) || 0), 0);
+      }
+
+      const joinedRaw = raw.joined || raw.createdAt || raw.created_at || raw.registered_at || '';
+      let joined = '';
+      if (joinedRaw) {
+        const d = new Date(joinedRaw);
+        if (!isNaN(d.getTime())) {
+          joined = d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+        }
+      }
+
+      // Recent orders — derive from loaded orders by email
+      const recent = Object.values(orders)
+        .filter(o => email && o.email === email)
+        .slice(-3)
+        .reverse()
+        .map(o => ({ order: '#' + o.id, date: o.date, amount: o.total }));
+
+      return {
+        id,
+        name,
+        email,
+        phone: phone || '—',
+        orders: String(orderCount),
+        total: formatKES(spentNum),
+        joined: joined || '—',
+        recent
+      };
+    }
+
+    // ============ HELPERS ============
+    function initials(name) {
+      return String(name || '').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+    }
+    function statusClass(s) {
+      return String(s || '').toLowerCase().replace(/\s+/g, '-');
+    }
+    function formatKES(num) {
+      const n = Number(num) || 0;
+      return 'KES ' + n.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // ============ STATS / BADGE ============
+    function updateStats() {
+      const allOrders = Object.values(orders);
+      const total = allOrders.length;
+      const pending = allOrders.filter(o => o.status === 'Pending').length;
+      const processing = allOrders.filter(o => o.status === 'Processing').length;
+      const shipped = allOrders.filter(o => o.status === 'Shipped').length;
+      const completed = allOrders.filter(o => o.status === 'Completed').length;
+
+      const badge = document.getElementById('orders-badge');
+      if (processing > 0) {
+        badge.textContent = processing;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      document.getElementById('dash-total-orders').textContent = total.toLocaleString();
+      document.getElementById('dash-processing').textContent = processing.toLocaleString();
+      document.getElementById('dash-customers').textContent = Object.keys(customers).length.toLocaleString();
+
+      let revenue = 0;
+      allOrders.forEach(o => {
+        const n = parseFloat(String(o.total).replace(/[^0-9.]/g, ''));
+        if (!isNaN(n)) revenue += n;
+      });
+      document.getElementById('dash-revenue').textContent = formatKES(revenue);
+
+      document.getElementById('orders-stat-pending').textContent = pending.toLocaleString();
+      document.getElementById('orders-stat-processing').textContent = processing.toLocaleString();
+      document.getElementById('orders-stat-shipped').textContent = shipped.toLocaleString();
+      document.getElementById('orders-stat-completed').textContent = completed.toLocaleString();
+    }
+
+    // ============ RENDER ORDERS ============
+    function orderRow(id) {
+      const d = orders[id];
+      const itemCount = d.itemCount != null ? d.itemCount : d.items.length;
+      return `
+        <tr data-order-id="${id}">
+          <td><strong>#${id}</strong></td>
+          <td><div class="customer"><div class="initials">${initials(d.customer)}</div><div>${d.customer}<small>${d.email || '—'}</small></div></div></td>
+          <td>${itemCount} item${itemCount !== 1 ? 's' : ''}</td>
+          <td>${d.date || '—'}</td>
+          <td class="amount">${d.total}</td>
+          <td><span class="status ${statusClass(d.status)}">${d.status}</span></td>
+          <td><div class="row-actions">
+            <button class="icon-btn-sm" title="View" data-modal="order" data-id="${id}"><i class="fas fa-eye"></i></button>
+            <button class="icon-btn-sm success" title="Edit / Update Status" data-edit-order="${id}"><i class="fas fa-pen"></i></button>
+            <button class="icon-btn-sm recycle" title="Recycle (coming soon)" disabled><i class="fas fa-recycle"></i></button>
+          </div></td>
+        </tr>`;
+    }
+
+    function renderOrders() {
+      const ids = Object.keys(orders);
+      document.getElementById('dashboard-orders-body').innerHTML = ids.slice(0, 5).map(orderRow).join('');
+      document.getElementById('dashboard-orders-count').textContent =
+        `Showing 1–${Math.min(5, ids.length)} of ${ids.length} orders`;
+      document.getElementById('orders-body').innerHTML = ids.map(orderRow).join('');
+      document.getElementById('orders-count').textContent =
+        `Showing 1–${ids.length} of ${ids.length} orders`;
+      updateStats();
+    }
+
+    // ============ RENDER CUSTOMERS ============
+    function customerRow(id) {
+      const d = customers[id];
+      return `
+        <tr>
+          <td><div class="customer"><div class="initials">${initials(d.name)}</div><div>${d.name}</div></div></td>
+          <td>${d.email || '—'}</td>
+          <td>${d.orders}</td>
+          <td class="amount">${d.total}</td>
+          <td><div class="row-actions">
+            <button class="icon-btn-sm" title="View" data-modal="customer" data-id="${id}"><i class="fas fa-eye"></i></button>
+            <button class="icon-btn-sm recycle" title="Recycle (coming soon)" disabled><i class="fas fa-recycle"></i></button>
+          </div></td>
+        </tr>`;
+    }
+    function renderCustomers() {
+      const ids = Object.keys(customers);
+      document.getElementById('customers-body').innerHTML = ids.map(customerRow).join('');
+      document.getElementById('customers-count').textContent =
+        `Showing 1–${ids.length} of ${ids.length} customers`;
+    }
+
+    // ============ MODAL SYSTEM ============
+    function openModal(id) {
+      const m = document.getElementById('modal-' + id);
+      if (m) m.classList.add('show');
+    }
+    function closeAllModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('show'));
+    }
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('show');
+      });
+      backdrop.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => backdrop.classList.remove('show'));
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAllModals();
+    });
+
+    // ============ POPULATE MODALS ============
+    function populateOrderModal(id) {
+      const d = orders[id];
+      if (!d) return;
+      document.getElementById('order-modal-id').textContent = '#' + id;
+      document.getElementById('order-modal-customer').textContent = d.customer;
+      document.getElementById('order-modal-email').textContent = d.email || '—';
+      document.getElementById('order-modal-status').innerHTML = `<span class="status ${statusClass(d.status)}">${d.status}</span>`;
+      document.getElementById('order-modal-date').textContent = d.date || '—';
+      document.getElementById('order-modal-fulfillment').textContent = d.fulfillment;
+      document.getElementById('order-modal-total').textContent = d.total;
+      document.getElementById('order-modal-address').textContent = d.address;
+      document.getElementById('order-modal-payment').textContent = d.payment;
+      document.getElementById('order-modal-courier').textContent = d.courier;
+      document.getElementById('order-modal-items').innerHTML = d.items.map(it =>
+        `<tr><td>${it.name}</td><td>${it.qty}</td><td class="amount">${it.price}</td></tr>`
+      ).join('') || '<tr><td colspan="3" style="color:var(--text-muted);">No items recorded</td></tr>';
+      document.getElementById('order-edit-trigger').dataset.id = id;
+    }
+
+    function populateCustomerModal(id) {
+      const d = customers[id];
+      if (!d) return;
+      document.getElementById('customer-modal-id').textContent = '#' + id;
+      document.getElementById('customer-modal-name').textContent = d.name;
+      document.getElementById('customer-modal-email').textContent = d.email || '—';
+      document.getElementById('customer-modal-phone').textContent = d.phone;
+      document.getElementById('customer-modal-orders').textContent = d.orders;
+      document.getElementById('customer-modal-total').textContent = d.total;
+      document.getElementById('customer-modal-joined').textContent = d.joined;
+      document.getElementById('customer-modal-recent').innerHTML = d.recent.length
+        ? d.recent.map(r =>
+            `<tr><td><strong>${r.order}</strong></td><td>${r.date}</td><td class="amount">${r.amount}</td></tr>`
+          ).join('')
+        : '<tr><td colspan="3" style="color:var(--text-muted);">No recent orders</td></tr>';
+      document.getElementById('customer-contact-trigger').dataset.id = id;
+    }
+
+    // ============ EDIT ORDER MODAL ============
+    let editingOrderId = null;
+
+    function openEditOrder(id) {
+      editingOrderId = id;
+      const d = orders[id];
+      if (!d) return;
+
+      document.getElementById('order-edit-id').textContent = '#' + id;
+      document.getElementById('order-edit-current-status').innerHTML =
+        `<span class="status ${statusClass(d.status)}">${d.status}</span>`;
+
+      const select = document.getElementById('order-edit-status-select');
+      const nexts = STATUS_FLOW[d.status] || [];
+      select.innerHTML = '<option value="">Select new status…</option>' +
+        nexts.map(s => `<option value="${s}">${s}</option>`).join('');
+
+      const hint = document.getElementById('order-edit-status-hint');
+      if (nexts.length === 0) {
+        hint.textContent = 'This order is already completed — no further status changes available.';
+        select.disabled = true;
+      } else {
+        select.disabled = false;
+        hint.textContent = `Available next steps from "${d.status}": ${nexts.join(', ')}.`;
+      }
+
+      document.getElementById('order-edit-note').value = '';
+      document.getElementById('modal-order').classList.remove('show');
+      openModal('order-edit');
+    }
+
+    document.getElementById('order-edit-trigger').addEventListener('click', function () {
+      openEditOrder(this.dataset.id);
+    });
+
+    document.getElementById('order-edit-save').addEventListener('click', async function () {
+      if (!editingOrderId) return;
+      const select = document.getElementById('order-edit-status-select');
+      const newDisplayStatus = select.value;
+      if (!newDisplayStatus) {
+        showToast('Please select a new status first.');
+        return;
+      }
+      const note = document.getElementById('order-edit-note').value.trim();
+      const backendStatus = backendOrderStatus(newDisplayStatus);
+
+      try {
+        // PUT /api/orders-update/:id/status  (same endpoint as foodstore_admin.html)
+        await apiPut(`/api/orders-update/${editingOrderId}/status`, { status: backendStatus, note });
+        orders[editingOrderId].status = newDisplayStatus;
+        renderOrders();
+        closeAllModals();
+        showToast(`Order #${editingOrderId} moved to ${newDisplayStatus}${note ? ' · note sent to customer' : ''}`);
+      } catch (err) {
+        console.error(err);
+        // Optimistic local update so the UI still reflects the intent
+        orders[editingOrderId].status = newDisplayStatus;
+        renderOrders();
+        closeAllModals();
+        showToast(`Order #${editingOrderId} updated locally (server sync failed)`);
+      }
+    });
+
+    // ============ CONTACT CUSTOMER ============
+    document.getElementById('customer-contact-trigger').addEventListener('click', function () {
+      const id = this.dataset.id;
+      const d = customers[id];
+      if (!d) return;
+
+      document.getElementById('contact-modal-name').textContent = d.name;
+      const phone = String(d.phone || '').replace(/[^+\d]/g, '');
+      document.getElementById('contact-phone').href = 'tel:' + phone;
+      document.getElementById('contact-email').href = 'mailto:' + (d.email || '');
+      document.getElementById('contact-whatsapp').href = 'https://wa.me/' + phone.replace(/^\+/, '');
+      document.getElementById('contact-chat').href = '#chat-' + id;
+
+      document.getElementById('modal-customer').classList.remove('show');
+      openModal('contact');
+    });
+
+    // ============ VIEW BUTTONS / EDIT BUTTONS ============
+    document.addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-order]');
+      if (editBtn) {
+        openEditOrder(editBtn.dataset.editOrder);
+        return;
+      }
+
+      const viewBtn = e.target.closest('[data-modal]');
+      if (viewBtn) {
+        const type = viewBtn.dataset.modal;
+        const id = viewBtn.dataset.id;
+        if (type === 'order') { populateOrderModal(id); openModal('order'); }
+        else if (type === 'customer') { populateCustomerModal(id); openModal('customer'); }
+      }
+    });
+
+    // ============ DATA LOADING (real backend) ============
+    // Endpoints taken from foodstore_admin.html:
+    //   GET /api/admin/orders
+    //   GET /api/admin/customers
+    async function loadOrders() {
+      try {
+        const data = await apiGet('/api/admin/orders');
+        // Backend may return { orders: [...] } or a bare array
+        const list = Array.isArray(data) ? data : (data.orders || data.data || []);
+        const map = {};
+        list.forEach(raw => {
+          const o = normaliseOrder(raw);
+          if (o.id) map[o.id] = o;
+        });
+        orders = map;
+        renderOrders();
+      } catch (err) {
+        console.error('Failed to load orders:', err);
+        showToast('Could not load orders from server.');
+      }
+    }
+
+    async function loadCustomers() {
+      try {
+        const data = await apiGet('/api/admin/customers');
+        // Backend may return { customers: [...] } or a bare array
+        const list = Array.isArray(data) ? data : (data.customers || data.data || []);
+        const map = {};
+        list.forEach(raw => {
+          const c = normaliseCustomer(raw);
+          if (c.id) map[c.id] = c;
+        });
+        customers = map;
+        renderCustomers();
+        updateStats();
+      } catch (err) {
+        console.error('Failed to load customers:', err);
+        showToast('Could not load customers from server.');
+      }
+    }
+
+    // Orders first, then customers (customers derive order counts/spend from orders)
+    async function init() {
+      await loadOrders();
+      await loadCustomers();
+    }
+    init();
+
+    // ============ OPTIONAL: SOCKET.IO LIVE UPDATES ============
+    // Uses the same socket server as foodstore_admin.html.
+    // If the socket script isn't loaded, this silently skips.
+    if (typeof io === 'function') {
+      try {
+        const socket = io('https://foods.shopjani.com', {
+          transports: ['websocket', 'polling'],
+          withCredentials: true,
+        });
+        socket.emit('admin-connect');
+
+        socket.on('new-order', (order) => {
+          const o = normaliseOrder(order);
+          if (o.id) {
+            orders[o.id] = o;
+            renderOrders();
+            showToast(`New order received: #${o.id}`);
+          }
+        });
+
+        socket.on('order-updated', (order) => {
+          const o = normaliseOrder(order);
+          if (o.id && orders[o.id]) {
+            orders[o.id] = o;
+            renderOrders();
+          }
+        });
+      } catch (e) {
+        // Socket not available — live updates simply won't happen.
+      }
+    }
+  </script>
+</body>
+</html>
