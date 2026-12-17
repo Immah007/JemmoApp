@@ -2068,7 +2068,7 @@
       const d = customers[id];
       return `
         <tr>
-          <td><div class="customer"><div class="initials">${initials(d.customer)}</div><div>${d.customer}<small>${d.email || '—'}</small></div></div></td>
+          <td><div class="customer"><div class="initials">${initials(d.name)}</div><div>${d.name}<small>${d.email || '—'}</small></div></div></td>
           <td>${d.phone || '—'}</td>
           <td>${d.orders}</td>
           <td class="amount">${d.total}</td>
