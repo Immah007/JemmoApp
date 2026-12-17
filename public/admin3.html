@@ -933,7 +933,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Order</th><th>Customer</th><th>Items</th><th>Date</th><th>Amount(KES)</th><th>Status</th><th>Actions</th></tr>
+              <tr><th>Code</th><th>Customer</th><th>Items</th><th>Date</th><th>Amount(KES)</th><th>Status</th><th>Order #</th><th>Actions</th></tr>
             </thead>
             <tbody id="orders-body">
               <!-- populated by JS -->
@@ -1960,7 +1960,7 @@
       const itemCount = d.itemCount != null ? d.itemCount : d.items.length;
       return `
         <tr data-order-id="${id}">
-          <td><strong>#${id}</strong></td>
+          <td>${orders.delivery_code}</td>
           <td><div class="customer"><div class="initials">${initials(d.customer)}</div><div>${d.customer}<small>${d.email || '—'}</small></div></div></td>
           <td>${itemCount} item${itemCount !== 1 ? 's' : ''}</td>
           <td>${d.date || '—'}</td>
@@ -1971,6 +1971,7 @@
             <button class="icon-btn-sm success" title="Edit / Update Status" data-edit-order="${id}"><i class="fas fa-pen"></i></button>
             <button class="icon-btn-sm recycle" title="Recycle (coming soon)" disabled><i class="fas fa-recycle"></i></button>
           </div></td>
+          <td><strong>#${id}</strong></td>
         </tr>`;
     }
 
