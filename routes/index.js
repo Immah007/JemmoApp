@@ -27,9 +27,9 @@ const {
 const { 
   getCustomers, 
   getProducts, 
-  //getAdmins,
-  addFood, 
-  updateFood, 
+  getAdmins,
+  addProduct, 
+  updateProduct, 
   getStats, 
   toggleAvailability
 } = require('../controllers/admin_controller');
