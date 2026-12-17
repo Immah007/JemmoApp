@@ -40,33 +40,33 @@ const getCustomers = async (req, res) => {
 };
 
 const toggleAvailability = async (req, res) => {
-  const { foodId } = req.params;
+  const { ProductId } = req.params;
 
-  console.log(`Request to toggle food availability for ID: ${foodId}`);
+  console.log(`Request to toggle product availability for ID: ${ProductId}`);
 
   try {
     const result = await pool.query(
       'UPDATE foods SET available = NOT available WHERE id = $1 RETURNING *',
-      [foodId]
+      [ProductId]
     );
 
     if (result.rowCount === 0) {
       return res.status(404).json({
         success: false,
-        message: 'Food item not found'
+        message: 'Product not found'
       });
     }
 
     // Optionally emit real-time update
     io.emit('refresh-menu');
 
-    console.log(`Availability for food ID ${foodId} toggled`);
+    console.log(`Availability for product ID ${ProductId} toggled`);
     res.json({
       success: true,
       food: result.rows[0]
     });
   } catch (err) {
-    console.error('Error toggling food availability:', err);
+    console.error('Error toggling product availability:', err);
     res.status(500).json({
       success: false,
       message: 'Error toggling food availability',
@@ -76,49 +76,55 @@ const toggleAvailability = async (req, res) => {
 };
 
 
-const getFoods = async (req, res) => {
+const getProducts = async (req, res) => {
   try {
     const result = await pool.query(`
       SELECT 
-        f.*,
+        p.*,
         CASE 
-          WHEN f.category = 'main' THEN 'Main Dish'
-          WHEN f.category = 'side' THEN 'Side Dish'
-          WHEN f.category = 'vegetable' THEN 'Vegetable'
-          WHEN f.category = 'condiment' THEN 'Condiment'
-          WHEN f.category = 'drink' THEN 'Drink'
+          WHEN p.category = 'main' THEN 'Main Dish'
+          WHEN p.category = 'side' THEN 'Side Dish'
+          WHEN p.category = 'vegetable' THEN 'Vegetable'
+          WHEN p.category = 'condiment' THEN 'Condiment'
+          WHEN p.category = 'drink' THEN 'Drink'
         END as category_label
-      FROM foods f
-      ORDER BY f.category, f.name
+      FROM foods 
+      ORDER BY p.category, p.name
     `);
     
-    res.json(result.rows.map(food => ({
-      id: food.id,
-      name: food.name,
-      category: food.category_label,
-      price: food.price,
-      discount: food.discount,
-      status: food.available ? 'available' : 'unavailable',
-      description: food.description
+    res.json(result.rows.map(product => ({
+      id: product.id,
+      name: product.name,
+      category: product.category_label,
+      price: product.price,
+      discount: product.discount,
+      status: product.available ? 'available' : 'unavailable',
+      description: product.description
     }))); 
   } catch (err) {
-    console.error('Error fetching foods:', err);
+    console.error('Error fetching products:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
 
-const addFood = async (req, res) => {
+const getCustomers = async (req, res) => {
+  return res.status(200).json{ message: "Admins list will be next"};
+};
+
+
+
+const addProduct = async (req, res) => {
   try {
     const { name, category, price, discount, status, description } = req.body;
     const id = name.toLowerCase().replace(/[^a-z0-9]/g, '-');
     
     await pool.query(
-      `INSERT INTO foods (id, name, category, price, available, description, discount)
+      `INSERT INTO products (id, name, category, price, available, description, discount)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [id, name, category, price, status === 'available', description, discount]
     );
     
-    const foodsResult = await pool.query('SELECT * FROM foods ORDER BY category, name');
+    const productsResult = await pool.query('SELECT * FROM products ORDER BY category, name');
     /*res.json(food:{foodsResult.rows.map(food => ({
       id: food.id,
       name: food.name,
@@ -135,52 +141,52 @@ const addFood = async (req, res) => {
   }
 };
 
-const updateFood = async (req, res) => {
+const updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
     const { status, price, category } = req.body;
     const io = req.app.get('io');
     
     if (status !== undefined) {
-      await pool.query('UPDATE foods SET available = $1 WHERE id = $2', [status === 'available', id]);
+      await pool.query('UPDATE products SET available = $1 WHERE id = $2', [status === 'available', id]);
     }
     
     if (price !== undefined) {
-      await pool.query('UPDATE foods SET price = $1 WHERE id = $2', [price , id]);
+      await pool.query('UPDATE products SET price = $1 WHERE id = $2', [price , id]);
     }
     if (category !== undefined) {
-      await pool.query('UPDATE foods SET category = $1 WHERE id = $2', [category, id]);
+      await pool.query('UPDATE products SET category = $1 WHERE id = $2', [category, id]);
     }
 
     
     
-    const foodResult = await pool.query('SELECT * FROM foods WHERE id = $1', [id]);
+    const productResult = await pool.query('SELECT * FROM products WHERE id = $1', [id]);
     if (foodResult.rows.length === 0) {
-      return res.status(404).json({ error: 'Food item not found' });
+      return res.status(404).json({ error: 'Product not found' });
     }
     
-    const updatedFood = foodResult.rows[0];
+    const updatedProduct = foodResult.rows[0];
     
-    io.emit('food-updated', {
-      id: updatedFood.id,
-      name: updatedFood.name,
-      price: updatedFood.price,
-      available: updatedFood.available,
-      status: updatedFood.available ? 'available' : 'unavailable'
+    io.emit('product-updated', {
+      id: updatedProduct.id,
+      name: updatedProduct.name,
+      price: updatedProduct.price,
+      available: updatedProduct.available,
+      status: updatedProduct.available ? 'available' : 'unavailable'
     });
     
     res.json({ 
       success: true, 
-      food: {
-        id: updatedFood.id,
-        name: updatedFood.name,
-        price: updatedFood.price,
-        available: updatedFood.available,
-        status: updatedFood.available ? 'available' : 'unavailable'
+      product: {
+        id: updatedProduct.id,
+        name: updatedProduct.name,
+        price: updatedProduct.price,
+        available: updatedProduct.available,
+        status: updatedProduct.available ? 'available' : 'unavailable'
       }
     });
   } catch (err) {
-    console.error('Error updating food:', err);
+    console.error('Error updating product:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 };
@@ -227,9 +233,10 @@ const getStats = async (req, res) => {
 
 module.exports = {
   getCustomers,
-  getFoods,
-  addFood,
-  updateFood,
+  getProducts,
+  getAdmins,
+  addProduct,
+  updateProduct,
   getStats,
   toggleAvailability
 };
