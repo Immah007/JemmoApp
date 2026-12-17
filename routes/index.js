@@ -26,7 +26,8 @@ const {
 
 const { 
   getCustomers, 
-  getFoods, 
+  getProducts, 
+  getAdmins,
   addFood, 
   updateFood, 
   getStats, 
@@ -52,11 +53,12 @@ router.post('/validate-promo-code', validatePromoCode);
 //Admin Routes
 
 router.get('/admin/customers', getCustomers);
-router.get('/admin/foods', getFoods);
-router.post('/admin/foods', addFood);
-router.put('/admin/foods/:id', updateFood);
+router.get('/admin/products', getProducts);
+router.get('/admin/admins', getAdmins);
+router.post('/admin/products', addProduct);
+router.put('/admin/products/:id', updateProduct);
 router.get('/admin/stats', getStats);
-router.post('/toggle-food-availability/:foodId', toggleAvailability);
+router.post('/toggle-product-availability/:ProductId', toggleAvailability);
 
 //Order routes
 //const { authenticate } = require('../middleware/auth');
