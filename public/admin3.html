@@ -1960,18 +1960,18 @@
       const itemCount = d.itemCount != null ? d.itemCount : d.items.length;
       return `
         <tr data-order-id="${id}">
-          <td>${orders.delivery_code}</td>
+          <td>${d.delivery_code}</td>
           <td><div class="customer"><div class="initials">${initials(d.customer)}</div><div>${d.customer}<small>${d.email || '—'}</small></div></div></td>
           <td>${itemCount} item${itemCount !== 1 ? 's' : ''}</td>
           <td>${d.date || '—'}</td>
           <td class="amount">${d.total}</td>
           <td><span class="status ${statusClass(d.status)}">${d.status}</span></td>
+          <td><strong>#${id}</strong></td>
           <td><div class="row-actions">
             <button class="icon-btn-sm" title="View" data-modal="order" data-id="${id}"><i class="fas fa-eye"></i></button>
             <button class="icon-btn-sm success" title="Edit / Update Status" data-edit-order="${id}"><i class="fas fa-pen"></i></button>
             <button class="icon-btn-sm recycle" title="Recycle (coming soon)" disabled><i class="fas fa-recycle"></i></button>
           </div></td>
-          <td><strong>#${id}</strong></td>
         </tr>`;
     }
 
