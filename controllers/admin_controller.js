@@ -88,7 +88,7 @@ const getProducts = async (req, res) => {
           WHEN p.category = 'condiment' THEN 'Condiment'
           WHEN p.category = 'drink' THEN 'Drink'
         END as category_label
-      FROM products 
+      FROM products p
       ORDER BY p.category, p.name
     `);
     
