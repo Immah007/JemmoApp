@@ -1022,7 +1022,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Customer</th><th>Telephone</th><th>Orders</th><th>Total Spent</th><th>Actions</th></tr>
+              <tr><th>Inx</th><th>Customer</th><th>Telephone</th><th>Orders</th><th>Total Spent</th><th>Actions</th></tr>
             </thead>
             <tbody id="customers-body">
               <!-- populated by JS -->
@@ -2064,10 +2064,14 @@
     }
 
     // ============ RENDER CUSTOMERS ============
+    let customerIndex = 0;
     function customerRow(id) {
       const d = customers[id];
+      //const customerIndex = 1;
+      customerIndex ++;
       return `
         <tr>
+          <td><strong>${customerIndex}</strong></td>
           <td><div class="customer"><div class="initials">${initials(d.name)}</div><div>${d.name}<small>${d.email || '—'}</small></div></div></td>
           <td>${d.phone || '—'}</td>
           <td>${d.orders}</td>
@@ -2078,13 +2082,14 @@
           </div></td>
         </tr>`;
     }
+    
     function renderCustomers() {
       const ids = Object.keys(customers);
       const panel = document.getElementById('customers-panel');
       if (panel && !panel.classList.contains('empty-panel')) captureOriginalPanel('customers-panel');
       if (ids.length === 0) {
         showEmpty('customers-panel', 'fa-users', 'No customers yet',
-          'Customer profiles will appear here as people order from JemmoApp.', 'Add customer', 'customer');
+          'Customer profiles will appear here as people sign up to use JemmoApp.', 'Add customer', 'customer');
       } else {
         restorePanel('customers-panel');
         document.getElementById('customers-body').innerHTML = ids.map(customerRow).join('');
