@@ -46,7 +46,7 @@ const toggleAvailability = async (req, res) => {
 
   try {
     const result = await pool.query(
-      'UPDATE foods SET available = NOT available WHERE id = $1 RETURNING *',
+      'UPDATE products SET available = NOT available WHERE id = $1 RETURNING *',
       [ProductId]
     );
 
@@ -88,7 +88,7 @@ const getProducts = async (req, res) => {
           WHEN p.category = 'condiment' THEN 'Condiment'
           WHEN p.category = 'drink' THEN 'Drink'
         END as category_label
-      FROM foods 
+      FROM products 
       ORDER BY p.category, p.name
     `);
     
@@ -108,7 +108,7 @@ const getProducts = async (req, res) => {
 };
 
 const getAdmins = async (req, res) => {
-  return res.json{ status: 200, message: "Admins list will be next"};
+  return res.json({ status: 200, message: "Admins list will be next"});
 };
 
 
