@@ -234,7 +234,7 @@ const getStats = async (req, res) => {
 module.exports = {
   getCustomers,
   getProducts,
-  getAdmins,
+  //getAdmins,
   addProduct,
   updateProduct,
   getStats,
