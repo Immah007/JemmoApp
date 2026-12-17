@@ -1754,6 +1754,7 @@
         date: dateStr || '—',
         fulfillment,
         total: totalStr,
+        delivery_code: raw.delivery_code,
         address: raw.address || (fulfillment === 'Store Pickup' ? 'Store pickup — JemmoApp Hub' : 'To be confirmed'),
         payment: raw.payment_method || raw.payment || 'N/A',
         courier: raw.courier || raw.courier_name || (fulfillment === 'Store Pickup' ? 'N/A' : 'Unassigned'),
