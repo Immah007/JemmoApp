@@ -78,19 +78,7 @@ const toggleAvailability = async (req, res) => {
 
 const getProducts = async (req, res) => {
   try {
-    const result = await pool.query(`
-      SELECT 
-        p.*,
-        CASE 
-          WHEN p.category = 'main' THEN 'Main Dish'
-          WHEN p.category = 'side' THEN 'Side Dish'
-          WHEN p.category = 'vegetable' THEN 'Vegetable'
-          WHEN p.category = 'condiment' THEN 'Condiment'
-          WHEN p.category = 'drink' THEN 'Drink'
-        END as category_label
-      FROM products p
-      ORDER BY p.category, p.name
-    `);
+    const result = await pool.query(`SELECT * FROM products`);
     
     res.json(result.rows.map(product => ({
       id: product.id,
