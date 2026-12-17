@@ -1022,7 +1022,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Customer</th><th>Email</th><th>Orders</th><th>Total Spent</th><th>Actions</th></tr>
+              <tr><th>Customer</th><th>Telephone</th><th>Orders</th><th>Total Spent</th><th>Actions</th></tr>
             </thead>
             <tbody id="customers-body">
               <!-- populated by JS -->
@@ -2068,8 +2068,8 @@
       const d = customers[id];
       return `
         <tr>
-          <td><div class="customer"><div class="initials">${initials(d.name)}</div><div>${d.name}</div></div></td>
-          <td>${d.email || '—'}</td>
+          <td><div class="customer"><div class="initials">${initials(d.customer)}</div><div>${d.customer}<small>${d.email || '—'}</small></div></div></td>
+          <td>${d.phone || '—'}</td>
           <td>${d.orders}</td>
           <td class="amount">${d.total}</td>
           <td><div class="row-actions">
@@ -2148,7 +2148,7 @@
     // ============ POPULATE MODALS ============
     function populateOrderModal(id) {
       const d = orders[id]; if (!d) return;
-      document.getElementById('order-modal-id').textContent = '#' + id;
+      document.getElementById('order-modal-id').textContent = d.customer;
       document.getElementById('order-modal-customer').textContent = d.customer;
       document.getElementById('order-modal-email').textContent = d.email || '—';
       document.getElementById('order-modal-status').innerHTML = `<span class="status ${statusClass(d.status)}">${d.status}</span>`;
