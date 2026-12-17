@@ -27,7 +27,7 @@ const {
 const { 
   getCustomers, 
   getProducts, 
-  getAdmins,
+  //getAdmins,
   addFood, 
   updateFood, 
   getStats, 
@@ -54,7 +54,7 @@ router.post('/validate-promo-code', validatePromoCode);
 
 router.get('/admin/customers', getCustomers);
 router.get('/admin/products', getProducts);
-router.get('/admin/admins', getAdmins);
+//router.get('/admin/admins', getAdmins);
 router.post('/admin/products', addProduct);
 router.put('/admin/products/:id', updateProduct);
 router.get('/admin/stats', getStats);
