@@ -2581,7 +2581,7 @@
         console.error('Failed to load products:', err);
         products = {};
         renderProducts();
-        showToast('Could not load products from server.');
+        showToast(err/*'Could not load products from server.'*/);
       }
     }
     async function loadCouriers() {
