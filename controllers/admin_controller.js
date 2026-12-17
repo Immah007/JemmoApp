@@ -107,7 +107,7 @@ const getProducts = async (req, res) => {
   }
 };
 
-const getCustomers = async (req, res) => {
+const getAdmins = async (req, res) => {
   return res.status(200).json{ message: "Admins list will be next"};
 };
 
