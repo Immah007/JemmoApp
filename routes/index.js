@@ -72,7 +72,7 @@ router.get('/customer/details', authenticate(),  getCustomerDetails)
 router.put('/orders-update/:id/status', updateOrderStatus);
 router.get('/admin/orders', getAdminOrders);
 
-router.get('/orders/direct-checkout', directCheckout);
+router.post('/orders/direct-checkout', directCheckout);
 router.get('/payments/status', paymentStatus);
 //Menu routes
 
