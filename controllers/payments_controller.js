@@ -11,9 +11,9 @@ const directCheckout = async (req, res) => {
     return res.status(401).json({ error: 'You are Not logged in', redirect_url: '/login' });
   }
 
-  /*
+  
   let payload;
-  try {
+ /* try {
     payload = jwt.verify(token, JWT_SECRET);
   } catch (err) {
     return res.status(401).json({ error: 'You are Not logged in', redirect_url: '/login' });
