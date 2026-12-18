@@ -11,20 +11,12 @@ const directCheckout = async (req, res) => {
     return res.status(401).json({ error: 'You are Not logged in', redirect_url: '/login' });
   }
 
-  
-  let payload;
- /* try {
-    payload = jwt.verify(token, JWT_SECRET);
-  } catch (err) {
-    return res.status(401).json({ error: 'You are Not logged in', redirect_url: '/login' });
-  } */
-
   // 2. Validate body
   const {
     customerName, email, phone,
     deliveryType, deliveryAddress, deliveryInstructions,
     paymentMethod, mpesaNumber,
-    cart, total, userId, isDirectCheckout
+    cart, total, isDirectCheckout
   } = req.body || {};
 
   if (!Array.isArray(cart) || cart.length === 0) {
@@ -47,7 +39,7 @@ const directCheckout = async (req, res) => {
   const orderId = `ORD-${Date.now()}`;
   const order = {
     id: orderId,
-    user_id: payload.id,
+    user_id: req.user.id,
     customer_name: customerName,
     email,
     phone,
