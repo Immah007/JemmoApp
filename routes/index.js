@@ -72,35 +72,6 @@ router.get('/admin/orders', getAdminOrders);
 
 //Menu routes
 
-
-// GET /api/customer/details
-router.get('/customer/details', (req, res) => {
-  
-  const token = req.cookies?.token;
-  if (!token) {
-    return res.status(401).json({ error: 'You are Not logged in' });
-  }
-
- const decoded = jwt.verify(token, JWT_SECRET);
- 
-  try {
-  const decoded = jwt.verify(token, JWT_SECRET);
-    //jwt.verify(token, JWT_SECRET);
-  } catch (err) {
-    return res.status(401).json({ error: 'You are Not logged in' });
-  } 
-
-  res.json({
-    customer: {
-      id: decoded.id,
-      name: `${decoded.firstname} ${decoded.lastname}`,
-      email: decoded.email,
-      telephone: decoded.telephone
-    }
-  });
-});
-
-
 router.get('/menu', getMenu);
 
 /*/ Use routes with appropriate prefixes
