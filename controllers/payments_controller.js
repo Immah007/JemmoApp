@@ -1,5 +1,10 @@
+const jwt = require('jsonwebtoken');
+const { pool , master } = require('../services/db');
+const { COOKIE_NAME, ADMIN_AUTH, DELIVERY_AUTH, JWT_SECRET } = require('../middleware/auth');
+const nodemailer = require('nodemailer');
+
 // POST /api/orders/direct-checkout
-async function directCheckout(req, res) {
+const directCheckout = async (req, res) {
   // 1. Verify JWT from httpOnly cookie
   const token = req.cookies?.token;
   if (!token) {
@@ -89,7 +94,7 @@ async function directCheckout(req, res) {
 }
 
 // GET /api/payments/status/:transactionId
-async function paymentStatus(req, res) {
+const paymentStatus = async (req, res) {
   const token = req.cookies?.token;
   if (!token) return res.status(401).json({ error: 'You are Not logged in' });
 
@@ -118,3 +123,5 @@ async function paymentStatus(req, res) {
     return res.status(500).json({ error: 'Could not check payment status' });
   }
 }
+
+module.exports = { directCheckout, paymentStatus };
