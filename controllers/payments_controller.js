@@ -1,13 +1,10 @@
 const jwt = require('jsonwebtoken');
 const axios = require('axios');
-const { pool , master } = require('../services/db');
+const { pool, master } = require('../services/db');
 const { COOKIE_NAME, ADMIN_AUTH, DELIVERY_AUTH, JWT_SECRET } = require('../middleware/auth');
 const nodemailer = require('nodemailer');
 
-
 // POST /api/orders/direct-checkout
-
-
 const directCheckout = async (req, res) => {
   // 1. Verify JWT from httpOnly cookie
   const userId = req.user?.id;
@@ -15,12 +12,14 @@ const directCheckout = async (req, res) => {
     return res.status(401).json({ error: 'You are Not logged in', redirect_url: '/login' });
   }
 
+  const io = req.app.get('io');
+
   // 2. Validate body
   const {
     customerName, email, phone,
     deliveryType, deliveryAddress, deliveryInstructions,
     paymentMethod, mpesaNumber,
-    cart, total, isDirectCheckout
+    cart, total, isBirthday
   } = req.body || {};
 
   if (!Array.isArray(cart) || cart.length === 0) {
@@ -39,43 +38,132 @@ const directCheckout = async (req, res) => {
     return res.status(400).json({ error: 'M-Pesa number is required' });
   }
 
-  // 3. Build order record (replace with real DB insert)
-  const orderId = `ORD-${Date.now()}`;
+  // 3. Process cart items & calculate totals in KES (shillings)
+  const cartItems = cart.map(cartItem => {
+    if (Array.isArray(cartItem.selection)) {
+      return {
+        selection: cartItem.selection.map(item => ({
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          price: Number(item.price),
+          discount: Number(item.discount || 0),
+          quantity: Number(item.quantity)
+        })),
+        quantity: Number(cartItem.quantity || 1)
+      };
+    }
+    return {
+      selection: [{
+        id: cartItem.id,
+        name: cartItem.name,
+        category: cartItem.category || 'main',
+        price: Number(cartItem.price),
+        discount: Number(cartItem.discount || 0),
+        quantity: Number(cartItem.quantity || 1)
+      }],
+      quantity: 1
+    };
+  });
+
+  const subtotal = cartItems.reduce((sum, cartItem) => {
+    return sum + cartItem.selection.reduce((itemSum, item) => {
+      return itemSum + ((item.price - item.discount) * item.quantity * cartItem.quantity);
+    }, 0);
+  }, 0);
+
+  const deliveryFee = 0;
+  const calculatedTotal = subtotal > 0 ? subtotal : Number(total);
+
+  // Split customerName into firstname & lastname to match DB columns
+  const nameParts = (customerName || '').trim().split(/\s+/);
+  const firstname = nameParts[0] || req.user?.firstname || 'Customer';
+  const lastname = nameParts.slice(1).join(' ') || req.user?.lastname || '-';
+
+  const now = new Date();
+  const orderId = `JKN-${Date.now().toString()}`;
+
   const order = {
     id: orderId,
     user_id: userId,
-    customer_name: customerName,
-    email,
-    phone,
-    delivery_type: deliveryType,
-    delivery_address: deliveryType === 'doorstep' ? deliveryAddress : 'In-store pickup',
-    delivery_instructions: deliveryInstructions || '',
-    payment_method: paymentMethod,
-    mpesa_number: paymentMethod === 'mpesa' ? mpesaNumber : null,
-    items: cart,
-    total: Number(total),
-    status: paymentMethod === 'mpesa' ? 'pending_payment' : 'processing',
-    created_at: new Date().toISOString()
+    firstname,
+    lastname,
+    phone: phone || mpesaNumber || req.user?.phone || '-',
+    email: email || req.user?.email || 'not found',
+    total: calculatedTotal,
+    payment_completed: false,
+    is_birthday: isBirthday || false,
+    items: cartItems,
+    address: deliveryType === 'doorstep' ? deliveryAddress : 'In-store pickup',
+    instructions: deliveryInstructions || '',
+    status: 'pending',
+    delivery_fee: deliveryFee,
+    time: now.toTimeString().split(' ')[0],
+    date: now.getDate(),
+    month: now.getMonth() + 1,
+    year: now.getFullYear(),
+    order_tracking_id: null
   };
 
-  // TODO: save order to DB
-  // await db.orders.insert(order);
+  // Helper to insert order into PostgreSQL and emit socket notification
+  const saveOrderToDb = async (orderRecord) => {
+    await pool.query(
+      `INSERT INTO orders (
+        id, user_id, firstname, lastname, phone, email, total, payment_completed,
+        is_birthday, items, address, instructions, status, delivery_fee, time, date, month, year, order_tracking_id
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
+      [
+        orderRecord.id,
+        orderRecord.user_id,
+        orderRecord.firstname,
+        orderRecord.lastname,
+        orderRecord.phone,
+        orderRecord.email,
+        orderRecord.total,
+        orderRecord.payment_completed,
+        orderRecord.is_birthday,
+        JSON.stringify(orderRecord.items),
+        orderRecord.address,
+        orderRecord.instructions,
+        orderRecord.status,
+        orderRecord.delivery_fee,
+        orderRecord.time,
+        orderRecord.date,
+        orderRecord.month,
+        orderRecord.year,
+        orderRecord.order_tracking_id
+      ]
+    );
 
-  // 4. Cash on delivery — no payment call, place immediately
+    if (io && userId) {
+      io.to(`user-${userId}`).emit('order-confirmation', {
+        orderId: orderRecord.id,
+        status: orderRecord.status,
+        total: orderRecord.total
+      });
+    }
+  };
+
+  // 4. Cash on delivery — save immediately with status 'pending'
   if (paymentMethod === 'cash') {
-    return res.json({
-      success: true,
-      orderId,
-      status: 'processing',
-      message: 'Order placed. Pay on delivery.'
-    });
+    try {
+      await saveOrderToDb(order);
+      return res.json({
+        success: true,
+        orderId: order.id,
+        status: 'pending',
+        message: 'Order placed. Pay on delivery.'
+      });
+    } catch (dbErr) {
+      console.error('[directCheckout] DB insert failed for cash order:', dbErr);
+      return res.status(500).json({ error: 'Failed to save your order. Please try again.' });
+    }
   }
 
-  // 5. M-Pesa — forward to third-party payment server and await its single response
+  // 5. M-Pesa — forward to third-party payment server and await confirmation
   const THIRD_PARTY_URL = 'https://stk-zero-live.vercel.app/third-party-checkout';
   const THIRD_PARTY_SECURITY_TOKEN = 'SecurityToken001#2026';
 
-  // Values the frontend does not supply — filled server-side.
   const PAYMENT_TO = '3703741';
   const paymentReference = orderId;
   const description = `JemmoApp order ${orderId}`;
@@ -88,32 +176,37 @@ const directCheckout = async (req, res) => {
         paymentReference,
         description,
         phone: mpesaNumber,
-        amount: 1, // Number(total),
+        amount: 1, // calculatedTotal (in KES),
         paymentTo: PAYMENT_TO
       },
       { headers: { 'Content-Type': 'application/json' }, timeout: 90000 }
     );
 
-    // Third party returned a final outcome — forward to frontend.
+    // Save order with status 'pending' ONLY after successful payment confirmation
     if (result && result.success === true) {
-      // TODO: mark order as paid in DB
+      order.payment_completed = true;
+      order.status = 'pending';
+      order.order_tracking_id = result.mpesaReceiptNumber || result.transactionId || paymentReference;
+
+      await saveOrderToDb(order);
+
       return res.json({
         success: true,
-        orderId,
-        status: result.status || 'completed',
+        orderId: order.id,
+        status: 'pending',
         message: result.message || 'Payment successful.',
         mpesaReceiptNumber: result.mpesaReceiptNumber || null,
         transactionDate: result.transactionDate || null,
-        amount: result.amount ?? Number(total),
+        amount: result.amount ?? calculatedTotal,
         phone: result.phone || mpesaNumber
       });
     }
 
-    // Pending / no callback before timeout
+    // Pending / no callback before timeout — do NOT save to DB
     if (httpStatus === 202 || (result && result.status === 'PENDING')) {
       return res.status(202).json({
         success: false,
-        orderId,
+        orderId: order.id,
         status: 'PENDING',
         error: (result && result.message) || 'Payment is still pending. Please try again.'
       });
@@ -121,12 +214,11 @@ const directCheckout = async (req, res) => {
 
     return res.status(400).json({
       success: false,
-      orderId,
+      orderId: order.id,
       status: (result && result.status) || 'FAILED',
       error: (result && (result.error || result.message)) || 'Payment could not be completed.'
     });
   } catch (err) {
-    // Axios error handling: response may exist on 4xx/5xx
     if (err.response) {
       const data = err.response.data || {};
       const httpStatus = err.response.status;
@@ -134,7 +226,7 @@ const directCheckout = async (req, res) => {
       if (httpStatus === 409) {
         return res.status(409).json({
           success: false,
-          orderId,
+          orderId: order.id,
           status: 'REJECTED',
           error: data.error || 'This payment reference has already been used.'
         });
@@ -142,14 +234,14 @@ const directCheckout = async (req, res) => {
       if (httpStatus === 202 || data.status === 'PENDING') {
         return res.status(202).json({
           success: false,
-          orderId,
+          orderId: order.id,
           status: 'PENDING',
           error: data.message || 'Payment is still pending. Please try again.'
         });
       }
       return res.status(httpStatus).json({
         success: false,
-        orderId,
+        orderId: order.id,
         status: data.status || 'FAILED',
         error: data.error || data.message || 'Payment could not be completed.'
       });
@@ -158,44 +250,16 @@ const directCheckout = async (req, res) => {
     console.error('[directCheckout] Third-party payment error:', err.message);
     return res.status(502).json({
       success: false,
-      orderId,
+      orderId: order.id,
       status: 'INITIATION_FAILED',
       error: 'Could not reach the payment service. Please try again.'
     });
   }
-    }
+};
 
-
-
-// GET /api/payments/status/:transactionId = redundant for now
+// GET /api/payments/status/:transactionId
 const paymentStatus = async (req, res) => {
- // const token = req.cookies?.token;
-  if (!token) return res.status(401).json({ error: 'You are Not logged in' });
-
-  let payload;
-  try {
-    payload = jwt.verify(token, JWT_SECRET);
-  } catch (err) {
-    return res.status(401).json({ error: 'You are Not logged in' });
-  }  
-
-  const { transactionId } = "test";// req.params;
-  if (!transactionId) {
-    return res.status(400).json({ error: 'Transaction ID required' });
-  }
-
-  try {
-    // TODO: query your payment provider / DB for the transaction
-    // const tx = await db.transactions.findByTransactionId(transactionId);
-    // if (!tx) return res.status(404).json({ error: 'Transaction not found' });
-    // return res.json({ status: tx.status, message: tx.message });
-
-    // Placeholder — replace with real lookup
-    return res.json({ status: 'pending', message: 'Awaiting confirmation' });
-  } catch (err) {
-    console.error('Payment status check failed:', err);
-    return res.status(500).json({ error: 'Could not check payment status' });
-  }
-}
+  return res.status(501).json({ error: 'Payment status polling is not enabled.' });
+};
 
 module.exports = { directCheckout, paymentStatus };
