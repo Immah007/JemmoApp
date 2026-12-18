@@ -51,6 +51,7 @@ const login = async (req, res) => {
         email: user.email,
         firstname: user.firstname,
         lastname: user.lastname,
+        telephone: user.telephone,
         role: user.role
       },
       JWT_SECRET,
@@ -361,6 +362,7 @@ const signup = async (req, res) => {
         email: email,
         firstname: firstName,
         lastname: lastName,
+        telephone: telephone,
         role: 'customer'
       },
       JWT_SECRET,
