@@ -24,6 +24,8 @@ const {
   deliveryLogin,
   validatePromoCode } = require('../controllers/auth_controller');
 
+const{ directCheckout, paymentStatus } = require('../controllers/payments_controller');
+
 const { 
   getCustomers, 
   getProducts, 
@@ -70,6 +72,8 @@ router.get('/customer/details', authenticate(),  getCustomerDetails)
 router.put('/orders-update/:id/status', updateOrderStatus);
 router.get('/admin/orders', getAdminOrders);
 
+router.get('/orders/direct-checkout', directCheckout);
+router.get('/payments/status', paymentStatus);
 //Menu routes
 
 router.get('/menu', getMenu);
