@@ -617,6 +617,25 @@ const getCustomerOrders = async (req, res) => {
   }
 };
 
+const getCustomerDetails = async (req, res) => {
+  
+  const customerId = req.user?.id;
+  if (!customerId) {
+    return res.status(401).json({ error: 'You are Not logged in' });
+  }
+
+
+  res.json({
+    customer: {
+      id: customerId,
+      name: `${req.user.firstname} ${req.user.lastname}`,
+      email: req.user.email,
+      telephone: req.user.telephone
+    }
+  });
+};
+
+
 const getAdminOrders = async (req, res) => {
   try {
     const [ordersResult, statsResult] = await Promise.all([
@@ -666,5 +685,6 @@ module.exports = {
   handleIPNCallback,
   updateOrderStatus,
   getCustomerOrders,
+  getCustomerDetails,
   getAdminOrders
 };
