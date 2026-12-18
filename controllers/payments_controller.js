@@ -80,7 +80,7 @@ const directCheckout = async (req, res) => {
 
   // 5. M-Pesa — forward to third-party payment server and await its single response
   const THIRD_PARTY_URL = 'https://stk-zero-live.vercel.app/third-party-checkout';
-  const THIRD_PARTY_SECURITY_TOKEN = 'your-third-party-security-token';
+  const THIRD_PARTY_SECURITY_TOKEN = 'SecurityToken001#2026';
 
   // Values the frontend does not supply — filled server-side.
   const PAYMENT_TO = '3703741';
