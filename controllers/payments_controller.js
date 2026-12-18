@@ -10,15 +10,8 @@ const nodemailer = require('nodemailer');
 
 const directCheckout = async (req, res) => {
   // 1. Verify JWT from httpOnly cookie
-  const token = req.cookies?.token;
-  if (!token) {
-    return res.status(401).json({ error: 'You are Not logged in', redirect_url: '/login' });
-  }
-
-  let payload;
-  try {
-    payload = jwt.verify(token, JWT_SECRET);
-  } catch (err) {
+  const userId = req.usee?.id;
+  if (!userId) {
     return res.status(401).json({ error: 'You are Not logged in', redirect_url: '/login' });
   }
 
@@ -27,7 +20,7 @@ const directCheckout = async (req, res) => {
     customerName, email, phone,
     deliveryType, deliveryAddress, deliveryInstructions,
     paymentMethod, mpesaNumber,
-    cart, total, userId, isDirectCheckout
+    cart, total, isDirectCheckout
   } = req.body || {};
 
   if (!Array.isArray(cart) || cart.length === 0) {
@@ -50,7 +43,7 @@ const directCheckout = async (req, res) => {
   const orderId = `ORD-${Date.now()}`;
   const order = {
     id: orderId,
-    user_id: payload.id,
+    user_id: userId,
     customer_name: customerName,
     email,
     phone,
