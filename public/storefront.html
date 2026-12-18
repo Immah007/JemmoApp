@@ -2123,7 +2123,7 @@
               completeDirectCheckout(result);
             }
           } else if (result.error === 'You are Not logged in' && result.redirect_url) {
-            setTxStatus('error', 'Session expired', 'You are not logged in. Redirecting to login…');
+            setTxStatus('error', 'Session expired', `${result.message} You are not logged in. Redirecting to login…`);
             setTimeout(() => { window.location.href = result.redirect_url; }, 3000);
           } else {
             setTxStatus('error', 'Order failed', result.error || 'Something went wrong. Please try again.');
@@ -2145,7 +2145,7 @@
         }
         let attempts = 0;
         const maxAttempts = 30;
-        const interval = 2000;
+        const interval = 5000;
 
         return new Promise(resolve => {
           const poll = async () => {
