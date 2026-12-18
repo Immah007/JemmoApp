@@ -4,7 +4,7 @@ const { COOKIE_NAME, ADMIN_AUTH, DELIVERY_AUTH, JWT_SECRET } = require('../middl
 const nodemailer = require('nodemailer');
 
 // POST /api/orders/direct-checkout
-const directCheckout = async (req, res) {
+const directCheckout = async (req, res) => {
   // 1. Verify JWT from httpOnly cookie
   const token = req.cookies?.token;
   if (!token) {
@@ -94,7 +94,7 @@ const directCheckout = async (req, res) {
 }
 
 // GET /api/payments/status/:transactionId
-const paymentStatus = async (req, res) {
+const paymentStatus = async (req, res) => {
   const token = req.cookies?.token;
   if (!token) return res.status(401).json({ error: 'You are Not logged in' });
 
