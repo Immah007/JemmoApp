@@ -88,7 +88,7 @@ const directCheckout = async (req, res) => {
         paymentReference,
         description,
         phone: mpesaNumber,
-        amount: Number(total),
+        amount: 1, // Number(total),
         paymentTo: PAYMENT_TO
       },
       { headers: { 'Content-Type': 'application/json' }, timeout: 90000 }
