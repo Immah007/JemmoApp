@@ -71,6 +71,30 @@ router.get('/admin/orders', getAdminOrders);
 
 //Menu routes
 
+// GET /api/customer/details
+router.get('/customer/details', (req, res) => {
+  /*
+  const token = req.cookies?.token;
+  if (!token) {
+    return res.status(401).json({ error: 'You are Not logged in' });
+  }
+
+  try {
+    jwt.verify(token, JWT_SECRET);
+  } catch (err) {
+    return res.status(401).json({ error: 'You are Not logged in' });
+  } */
+
+  res.json({
+    customer: {
+      id: 'user-001',
+      name: 'John Doe',
+      email: 'john.doe@example.com',
+      telephone: '+254712345678'
+    }
+  });
+});
+
 
 router.get('/menu', getMenu);
 
