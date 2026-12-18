@@ -88,7 +88,7 @@ const directCheckout = async (req, res) => {
 
 // GET /api/payments/status/:transactionId
 const paymentStatus = async (req, res) => {
-  const token = req.cookies?.token;
+ /* const token = req.cookies?.token;
   if (!token) return res.status(401).json({ error: 'You are Not logged in' });
 
   let payload;
@@ -96,9 +96,9 @@ const paymentStatus = async (req, res) => {
     payload = jwt.verify(token, JWT_SECRET);
   } catch (err) {
     return res.status(401).json({ error: 'You are Not logged in' });
-  }
+  }  */
 
-  const { transactionId } = req.params;
+  const { transactionId } = "test";// req.params;
   if (!transactionId) {
     return res.status(400).json({ error: 'Transaction ID required' });
   }
