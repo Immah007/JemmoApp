@@ -34,7 +34,7 @@ const {
   toggleAvailability
 } = require('../controllers/admin_controller');
 
-const { createOrder, handleIPNCallback, updateOrderStatus, getCustomerOrders, getAdminOrders } = require('../controllers/orders_controller');
+const { createOrder, handleIPNCallback, updateOrderStatus, getCustomerOrders, getCustomerDetails, getAdminOrders } = require('../controllers/orders_controller');
 
 const { getMenu } = require('../controllers/menu_controller');
 
@@ -66,31 +66,36 @@ router.post('/toggle-product-availability/:ProductId', toggleAvailability);
 router.post('/orders', authenticateForLogin(), createOrder);
 router.get('/handle-ipn-callback', handleIPNCallback)
 router.get('/customer/orders', authenticate(),  getCustomerOrders)
+router.get('/customer/details', authenticate(),  getCustomerDetails)
 router.put('/orders-update/:id/status', updateOrderStatus);
 router.get('/admin/orders', getAdminOrders);
 
 //Menu routes
 
+
 // GET /api/customer/details
 router.get('/customer/details', (req, res) => {
-  /*
+  
   const token = req.cookies?.token;
   if (!token) {
     return res.status(401).json({ error: 'You are Not logged in' });
   }
 
+ const decoded = jwt.verify(token, JWT_SECRET);
+ 
   try {
-    jwt.verify(token, JWT_SECRET);
+  const decoded = jwt.verify(token, JWT_SECRET);
+    //jwt.verify(token, JWT_SECRET);
   } catch (err) {
     return res.status(401).json({ error: 'You are Not logged in' });
-  } */
+  } 
 
   res.json({
     customer: {
-      id: 'user-001',
-      name: 'John Doe',
-      email: 'john.doe@example.com',
-      telephone: '+254712345678'
+      id: decoded.id,
+      name: `${decoded.firstname} ${decoded.lastname}`,
+      email: decoded.email,
+      telephone: decoded.telephone
     }
   });
 });
