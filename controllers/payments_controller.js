@@ -7,11 +7,12 @@ const nodemailer = require('nodemailer');
 // POST /api/orders/direct-checkout
 const directCheckout = async (req, res) => {
   // 1. Verify JWT from httpOnly cookie
-  /*
-  const userId = req.user?.id;
+  
+  let userId = req.user?.id;
   if (!userId) {
-    return res.status(401).json({ error: 'You are Not logged in', redirect_url: '/login' });
-  } */
+    userId = "Guest";
+   // return res.status(401).json({ error: 'You are Not logged in', redirect_url: '/login' });
+  } 
 
   const io = req.app.get('io');
 
