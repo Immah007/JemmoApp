@@ -187,7 +187,7 @@ const directCheckout = async (req, res) => {
     // Save order with status 'pending' ONLY after successful payment confirmation
     if (result && result.success === true) {
       order.payment_completed = true;
-      order.status = 'pending';
+      order.status = 'processing';
       order.order_tracking_id = result.mpesaReceiptNumber || result.transactionId || paymentReference;
 
       await saveOrderToDb(order);
