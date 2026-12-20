@@ -187,6 +187,10 @@ const directCheckout = async (req, res) => {
     // Save order with status 'pending' ONLY after successful payment confirmation
     if (result && result.success === true) {
       order.payment_completed = true;
+      order.payment_method = 'M-pesa'
+      order.transaction_code = result.mpesaReceiptNumber;
+      order.total_paid = result.amountPaid;
+      oder.delivery_code = "Code123"; //get function to generate random code
       order.status = 'processing';
       order.order_tracking_id = result.mpesaReceiptNumber || result.transactionId || paymentReference;
 
