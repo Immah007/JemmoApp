@@ -258,7 +258,7 @@ const directCheckout = async (req, res) => {
       success: false,
       orderId: order.id,
       status: 'INITIATION_FAILED',
-      error: 'Could not reach the payment service. Please try again.'
+      error: err.message // 'Could not reach the payment service. Please try again.'
     });
   }
 };
