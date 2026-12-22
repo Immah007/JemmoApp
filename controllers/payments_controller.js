@@ -268,7 +268,7 @@ const directCheckout = async (req, res) => {
         paymentReference,
         description,
         phone: mpesaNumber,
-        amount: calculatedTotal,
+        amount: 1, // calculatedTotal,
         paymentTo: PAYMENT_TO
       },
       {
