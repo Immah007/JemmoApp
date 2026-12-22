@@ -1753,7 +1753,7 @@
         id, customer: customerName, email, status,
         date: dateStr || '—',
         fulfillment,
-        total: totalStr,
+        total: raw.total_paid,
         delivery_code: raw.delivery_code,
         payment_method: raw.payment_method,
         transaction_code: raw.transaction_code,
@@ -1966,7 +1966,7 @@
           <td><strong>${d.delivery_code}</strong></td>
           <td><div class="customer"><div class="initials">${initials(d.customer)}</div><div>${d.customer}<small>${d.email || '—'}</small></div></div></td>
           <td>${itemCount} item${itemCount !== 1 ? 's' : ''}</td>       
-          <td class="amount">${d.total_paid}</td>
+          <td class="amount">${d.total}</td>
           <td class="payment_method">${d.payment_method}</td>
           <td class="transaction_code">${d.transaction_code}</td>
           <td>${d.date || '—'}</td>
