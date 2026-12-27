@@ -3,807 +3,178 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JemmoApp | Fresh flavors, fast lanes, quality always!</title>
+<title>JemmoApp</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
-  :root {
-    --primary: #246b45;
-    --primary-light: #eaf3ed;
-    --primary-dark: #174b30;
-    --accent: #e5a83b;
-    --dark: #1e2b23;
-    --gray: #78847c;
-    --light-gray: #e8eee9;
-    --white: #ffffff;
-    --border-radius: 16px;
-    --shadow: 0 12px 34px rgba(31, 62, 43, .07);
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+  body { background: #f8faf8; color: #1e2b23; padding: 16px; }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid #e8eee9;
+    border-radius: 12px;
   }
-  * { font-family: 'Poppins', sans-serif; margin: 0; padding: 0; box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
-  *::-webkit-scrollbar { display: none; }
-  html { scroll-behavior: smooth; }
-  body { color: var(--dark); background: #f8faf8; line-height: 1.6; min-height: 100vh; }
+  .logo img { height: 2rem; object-fit: contain; }
+  .header-box {
+    width: 140px;
+    height: 38px;
+    border: 1px dashed #cfd9cf;
+    border-radius: 8px;
+    background: #fbfcfb;
+  }
 
-  .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .product-card {
+    margin-top: 20px;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid #e8eee9;
+    border-radius: 0;
+    max-width: 300px;
+  }
+  .product-img {
+    width: 100%;
+    height: 4rem;
+    background: #e8eee9;
+    margin-bottom: 12px;
+  }
+  .product-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .product-desc {
+    font-size: 11px;
+    color: #8a958c;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .add-btn {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 0;
+    background: #246b45;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
 
-  header { padding: 13px 0; background: rgba(255,255,255,.94); border-bottom: 1px solid #edf1ed; box-shadow: 0 4px 20px rgba(31,62,43,.035); backdrop-filter: blur(14px); position: sticky; top: 0; z-index: 100; }
-  .header-content { display: flex; justify-content: space-between; align-items: center; }
-  .logo { font-size: 20px; font-weight: 700; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; }
-  .logo img { height: 2.35rem; object-fit: contain; }
-  .header-actions { display: flex; align-items: center; gap: 14px; }
-  .icon-btn { width: 42px; height: 42px; border-radius: 13px; background: #f4f7f4; color: #46564b; border: none; position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: color .2s ease; }
-  .icon-btn:hover { color: var(--primary); }
-  .cart-btn { min-height: 42px; padding: 8px 14px; border-radius: 13px; background: var(--primary); color: #fff; border: none; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s ease; }
-  .cart-btn:hover { background: var(--primary-dark); }
-  .badge { position: absolute; top: -6px; right: -6px; background: var(--accent); color: #26352a; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; display: flex; align-items: center; justify-content: center; }
-  .cart-badge { background: rgba(255,255,255,.2); color: #fff; min-width: 21px; text-align: center; padding: 2px 6px; border-radius: 10px; font-size: 12px; }
+  .error-section {
+    margin-top: 24px;
+    padding: 16px;
+    border: 1px dashed #cfd9cf;
+    border-radius: 8px;
+    background: #fbfcfb;
+    color: #4d6b55;
+    font-family: monospace;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .error-section .err-title { font-weight: 700; font-size: 12px; margin-bottom: 6px; color: #2d603e; }
+  .error-section code {
+    background: #eef3ee;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #34503d;
+  }
+  .error-section pre {
+    font-family: monospace;
+    font-size: 10px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-top: 8px;
+    color: #526357;
+  }
 
-  .toast { position: fixed; pointer-events: none; top: 80px; left: 50%; transform: translateX(-50%); background: white; color: black; padding: 12px 20px; border-radius: 12px; border: 1px solid #edf1ed; box-shadow: 0 0 4px grey; display: flex; align-items: center; gap: 8px; z-index: 100000; opacity: 0; transition: opacity 0.3s ease; max-width: 92vw; }
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    color: #c0392b;
+    padding: 12px 18px;
+    border: 1px solid #e74c3c;
+    border-left: 4px solid #e74c3c;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    font-size: 12px;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+    max-width: 90vw;
+    font-family: monospace;
+  }
   .toast.visible { opacity: 1; }
-  .toast code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; background: #eef3ee; padding: 1px 5px; border-radius: 5px; color: #4d6b55; }
-
-  .category-section { padding: 32px 0 20px; }
-  .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
-  .section-heading h2 { margin: 5px 0 0; color: #23362a; font-size: 24px; line-height: 1.2; letter-spacing: -.03em; }
-  .section-note { color: #8a968d; font-size: 11px; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
-  .category-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 13px; }
-  .category-card { min-height: 102px; display: grid; grid-template-columns: 43px 1fr; grid-template-rows: 1fr 1fr; align-items: center; column-gap: 12px; padding: 17px; border: 1px solid #e9eee9; border-radius: 17px; background: #fff; box-shadow: 0 5px 18px rgba(30,61,40,.025); cursor: pointer; }
-  .category-icon { grid-row: 1 / 3; display: grid; place-items: center; width: 43px; height: 43px; border-radius: 14px; background: #f0f5ef; color: #68866d; font-size: 18px; }
-  .category-name { align-self: end; color: #304336; font-size: 13px; font-weight: 650; }
-  .category-caption { align-self: start; color: #929d94; font-size: 10px; }
-  .category-card.active { border-color: #c7dfca; background: #f7fbf6; }
-  .category-card.active .category-icon { background: #e2f0e3; color: var(--primary); }
-  .category-card.active .category-name { color: var(--primary-dark); }
-  .category-card.coming-soon { opacity: .68; }
-
-  .broken-card { border: 3px dashed #c0392b !important; background: #ffecec !important; transform: rotate(-0.4deg); box-shadow: none !important; }
-  .broken-card .category-name { color: #c0392b !important; text-decoration: line-through; }
-  .broken-card .category-caption { color: #c0392b !important; font-family: monospace; font-size: 9px; }
-
-  .products-section { padding: 32px 0 68px; }
-  .products-heading { margin-bottom: 22px; }
-  .products-heading p { margin-top: 7px; color: #879188; font-size: 12px; }
-  .daily-order-note { display: flex; align-items: center; gap: 11px; padding: 11px 15px; border: 1px solid #e6eee5; border-radius: 14px; background: #fff; color: #879188; font-size: 10px; line-height: 1.5; }
-  .daily-order-note i { color: var(--primary); font-size: 18px; }
-  .daily-order-note strong { color: #526b57; font-size: 11px; font-weight: 600; }
-  .product-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 19px; }
-  .product-card { min-width: 0; overflow: hidden; border: 1px solid #e9eee9; border-radius: 20px; background: #fff; box-shadow: 0 8px 28px rgba(29,62,39,.045); transition: transform .2s ease, box-shadow .2s ease; }
-  .product-card:hover { transform: translateY(-3px); box-shadow: 0 15px 34px rgba(29,62,39,.09); }
-  .product-visual { height: 180px; position: relative; overflow: hidden; background: #eaf1e7; }
-  .product-visual::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg,rgba(17,47,29,.22),transparent 60%),url('https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=900&q=80') center/cover; }
-  .product-grade { position: absolute; left: 15px; top: 15px; padding: 6px 10px; border-radius: 20px; background: rgba(255,255,255,.94); color: #2d603e; font-size: 10px; font-weight: 700; }
-  .product-unit { position: absolute; right: 14px; bottom: 13px; padding: 6px 10px; border-radius: 20px; background: rgba(24,53,34,.75); color: #fff; font-size: 10px; }
-  .product-content { padding: 18px; }
-  .product-topline { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .product-topline h3 { margin: 0; color: #26382b; font-size: 17px; font-weight: 650; }
-  .stock-pill { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 5px 9px; border-radius: 20px; background: #edf6ee; color: #36764a; font-size: 9px; font-weight: 650; }
-  .stock-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  .product-description { min-height: 35px; margin: 7px 0 15px; color: #8a958c; font-size: 11px; line-height: 1.55; }
-  .product-price-row { display: flex; align-items: baseline; gap: 5px; margin-bottom: 15px; }
-  .product-price { color: #214d31; font-size: 23px; font-weight: 700; letter-spacing: -.04em; }
-  .product-price-unit { color: #929d94; font-size: 10px; }
-  .product-stock-note { min-height: 16px; margin: -8px 0 13px; color: #8a958c; font-size: 10px; }
-  .product-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .quantity-control { display: inline-flex; align-items: center; gap: 11px; padding: 5px; border: 1px solid #e7ede7; border-radius: 12px; background: #fbfcfb; }
-  .quantity-control button { width: 27px; height: 27px; border: 0; border-radius: 8px; background: #edf4ed; color: var(--primary); cursor: pointer; font-size: 12px; }
-  .quantity-control span { min-width: 16px; text-align: center; color: #34463a; font-size: 12px; font-weight: 650; }
-  .product-action { flex: 1; min-height: 39px; border: 0; border-radius: 11px; background: var(--primary); color: #fff; cursor: pointer; font-family: inherit; font-size: 11px; font-weight: 650; transition: background .2s ease; }
-  .product-action:hover { background: var(--primary-dark); }
-  .stock-footnote { margin: 18px 0 0; color: #89948b; font-size: 10px; }
-  .stock-footnote i { margin-right: 5px; color: #78947d; }
-
-  .product-card.broken {
-    border: 2px solid #e74c3c !important;
-    background: repeating-linear-gradient(45deg, #fff, #fff 10px, #ffecec 10px, #ffecec 20px) !important;
-    transform: rotate(0.6deg) skewX(-0.5deg);
-    font-family: monospace;
-  }
-  .product-card.broken .product-price { color: #e74c3c; text-decoration: line-through wavy; }
-  .product-card.broken .stock-pill { background: #e74c3c; color: #fff; }
-  .product-card.broken .product-action { background: #e74c3c; }
-  .product-card.broken .product-description { font-size: 9px; color: #e74c3c; font-family: monospace; }
-
-  .jargon-box { margin-top: 18px; padding: 14px 16px; border: 1px dashed #cfd9cf; border-radius: 14px; background: #fbfcfb; color: #7c887e; font-size: 11px; line-height: 1.6; }
-  .jargon-box code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; background: #eef3ee; padding: 1px 5px; border-radius: 5px; color: #4d6b55; }
-  .jargon-box.ugly { border: 3px solid #e74c3c; background: #fff0f0; color: #c0392b; font-family: monospace; transform: rotate(-0.3deg); }
-
-  .whatsapp-btn { position: fixed; bottom: 1.5rem; right: 20px; width: 56px; height: 56px; border-radius: 50%; background: #25D366; color: white; border: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 80; font-size: 26px; text-decoration: none; transition: all 0.2s ease; }
-  .whatsapp-btn:hover { background: #1ebe57; transform: translateY(-2px); }
-
-  .err-modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity .25s ease; padding: 16px; backdrop-filter: blur(5px); }
-  .err-modal.visible { opacity: 1; pointer-events: all; }
-  .err-panel { background: #fff; border-radius: 20px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 22px; box-shadow: 0 22px 70px rgba(0,0,0,.25); transform: translateY(18px); transition: transform .25s ease; }
-  .err-modal.visible .err-panel { transform: translateY(0); }
-  .err-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
-  .err-head h3 { font-size: 18px; font-weight: 600; color: #c0392b; }
-  .err-head p { font-size: 11px; color: #8a958c; margin-top: 2px; font-family: monospace; }
-  .err-close { background: #f1f4f1; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; color: #536257; font-size: 14px; flex-shrink: 0; }
-  .err-close:hover { background: #e6eee6; color: var(--primary-dark); }
-  .err-body { display: flex; flex-direction: column; gap: 12px; }
-  .err-block { padding: 12px 14px; border-radius: 14px; background: #f4f8f4; border: 1px solid #e6eee6; }
-  .err-block .label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); margin-bottom: 6px; }
-  .err-block .line { font-size: 11px; color: #526357; line-height: 1.65; }
-  .err-block code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; background: #e6eee6; padding: 1px 5px; border-radius: 5px; color: #34503d; display: inline-block; margin: 2px 0; }
-  .err-block .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; color: #4d6b55; white-space: pre-wrap; word-break: break-word; line-height: 1.55; }
-  .err-block .pending-tag { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 20px; background: #fff5e7; color: #a66b17; font-size: 9px; font-weight: 700; }
-  .err-foot { margin-top: 16px; text-align: center; font-size: 10px; color: #9aa59b; line-height: 1.5; }
-
-  .err-modal.ugly .err-panel {
-    border: 4px solid #e74c3c;
-    border-radius: 4px;
-    background: #1a1a1a;
-    color: #e74c3c;
-    font-family: monospace;
-    box-shadow: 10px 10px 0 #e74c3c;
-  }
-  .err-modal.ugly .err-head h3 { color: #e74c3c; font-family: monospace; text-transform: uppercase; letter-spacing: 2px; }
-  .err-modal.ugly .err-head p { color: #f39c12; font-family: monospace; }
-  .err-modal.ugly .err-close { background: #e74c3c; color: #fff; border-radius: 0; }
-  .err-modal.ugly .err-block { background: #222; border: 1px solid #e74c3c; border-radius: 0; }
-  .err-modal.ugly .err-block .label { color: #f39c12; font-family: monospace; }
-  .err-modal.ugly .err-block .line { color: #e74c3c; font-family: monospace; }
-  .err-modal.ugly .err-block code { background: #333; color: #f39c12; border-radius: 0; }
-  .err-modal.ugly .err-block .mono { color: #e74c3c; }
-  .err-modal.ugly .err-foot { color: #f39c12; font-family: monospace; }
-
-  .jargon-modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity .3s ease; padding: 16px; backdrop-filter: blur(5px); }
-  .jargon-modal.visible { opacity: 1; pointer-events: all; }
-  .jargon-panel { background: #fff; border-radius: 20px; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding: 22px; box-shadow: 0 22px 70px rgba(0,0,0,.18); transform: translateY(18px); transition: transform .3s ease; }
-  .jargon-modal.visible .jargon-panel { transform: translateY(0); }
-  .jargon-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
-  .jargon-head h3 { font-size: 18px; font-weight: 600; color: #26382b; }
-  .jargon-head p { font-size: 11px; color: #8a958c; margin-top: 2px; }
-  .jargon-close { background: #f1f4f1; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; color: #536257; font-size: 14px; flex-shrink: 0; }
-  .jargon-close:hover { background: #e6eee6; color: var(--primary-dark); }
-  .jargon-body { display: flex; flex-direction: column; gap: 12px; }
-  .jargon-block { padding: 12px 14px; border-radius: 14px; background: #f4f8f4; border: 1px solid #e6eee6; }
-  .jargon-block .label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); margin-bottom: 6px; }
-  .jargon-block .line { font-size: 11px; color: #526357; line-height: 1.65; }
-  .jargon-block code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; background: #e6eee6; padding: 1px 5px; border-radius: 5px; color: #34503d; display: inline-block; margin: 2px 0; }
-  .jargon-block .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; color: #4d6b55; white-space: pre-wrap; word-break: break-word; line-height: 1.55; }
-  .jargon-block .pending-tag { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 20px; background: #fff5e7; color: #a66b17; font-size: 9px; font-weight: 700; }
-  .jargon-foot { margin-top: 16px; text-align: center; font-size: 10px; color: #9aa59b; line-height: 1.5; }
-
-  .auto-err-stack { position: fixed; top: 80px; right: 16px; z-index: 99999; display: flex; flex-direction: column; gap: 8px; max-width: 320px; pointer-events: none; }
-  .auto-err { background: #fff; border: 1px solid #e74c3c; border-left: 4px solid #e74c3c; border-radius: 10px; padding: 10px 12px; font-size: 11px; color: #c0392b; box-shadow: 0 8px 24px rgba(0,0,0,.12); animation: autoErrIn .25s ease; pointer-events: auto; }
-  .auto-err .auto-title { font-weight: 700; font-size: 11px; margin-bottom: 2px; }
-  .auto-err .auto-msg { font-size: 10px; color: #7c3a2d; font-family: monospace; line-height: 1.45; word-break: break-word; }
-  .auto-err.ugly { background: #1a1a1a; border-color: #e74c3c; color: #f39c12; font-family: monospace; border-radius: 0; }
-  @keyframes autoErrIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
-
-  @media (max-width: 800px) {
-    .product-grid { gap: 13px; }
-    .product-visual { height: 145px; }
-    .product-content { padding: 14px; }
-    .product-topline { align-items: flex-start; flex-direction: column; }
-    .product-controls { align-items: stretch; flex-direction: column; }
-    .quantity-control { justify-content: space-between; }
-  }
-  @media (max-width: 600px) {
-    .container { padding-left: 17px; padding-right: 17px; }
-    .category-section { padding-top: 25px; }
-    .section-heading h2 { font-size: 21px; }
-    .category-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
-    .category-card { min-height: 83px; padding: 12px; grid-template-columns: 37px 1fr; column-gap: 9px; }
-    .category-icon { width: 37px; height: 37px; border-radius: 11px; font-size: 15px; }
-    .section-note { max-width: 100px; text-align: right; line-height: 1.4; }
-    .products-section { padding: 26px 0 54px; }
-    .products-heading { align-items: flex-start; flex-direction: column; }
-    .daily-order-note { width: 100%; }
-    .product-grid { grid-template-columns: 1fr; gap: 14px; }
-    .product-card { display: grid; grid-template-columns: 36% 64%; border-radius: 17px; }
-    .product-visual { height: 100%; min-height: 205px; }
-    .product-content { padding: 13px; min-width: 0; }
-    .product-topline { gap: 7px; }
-    .product-topline h3 { font-size: 15px; }
-    .stock-pill { font-size: 8px; padding: 4px 7px; }
-    .product-description { min-height: auto; margin: 6px 0 10px; font-size: 10px; }
-    .product-price { font-size: 20px; }
-    .product-price-row { margin-bottom: 10px; }
-    .product-stock-note { margin: -5px 0 9px; font-size: 9px; }
-    .product-controls { gap: 8px; }
-    .quantity-control { gap: 7px; padding: 3px; }
-    .quantity-control button { width: 24px; height: 24px; }
-    .product-action { min-height: 34px; font-size: 10px; }
-    .auto-err-stack { max-width: 240px; right: 8px; }
-  }
-  @media (max-width: 380px) {
-    .product-card { grid-template-columns: 32% 68%; }
-    .product-content { padding: 10px; }
-    .product-topline h3 { font-size: 13px; }
-    .stock-pill { white-space: normal; }
-    .product-action { font-size: 9px; }
-    .header-actions { gap: 7px; }
-  }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="container header-content">
-    <div class="logo">
-      <img src="images/logo.png" alt="JemmoApp Logo">
-    </div>
-    <div class="header-actions">
-      <button class="icon-btn" title="Notifications">
-        <i class="fas fa-bell"></i>
-        <span class="badge">2</span>
-      </button>
-      <button class="icon-btn" id="ordersToggle" title="Orders">
-        <i class="fas fa-truck"></i>
-        <span class="badge" id="orderCount">0</span>
-      </button>
-      <button class="cart-btn" id="cartToggle" title="Cart">
-        <i class="fas fa-shopping-cart"></i>
-        <span class="cart-badge" id="cartCount">0</span>
-      </button>
-    </div>
+  <div class="logo">
+    <img src="images/logo.png" alt="JemmoApp Logo">
   </div>
+  <div class="header-box"></div>
 </header>
 
+<div class="product-card">
+  <div class="product-img"></div>
+  <div class="product-name">Lorem ipsum dolor sit amet</div>
+  <div class="product-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</div>
+  <button class="add-btn" id="addBtn">Add to cart</button>
+</div>
+
+<div class="error-section">
+  <div class="err-title">⚠ DATABASE_UNAVAILABLE</div>
+  <div>
+    <code>connect ECONNREFUSED 127.0.0.1:5432</code> · <code>psycopg2.OperationalError: could not connect to server: Connection refused</code> · <code>ERROR 2002 (HY000): Can't connect to local MySQL server through socket</code>
+  </div>
+  <div class="err-title" style="margin-top:10px;">⚠ SERVER_NOT_CONNECTED</div>
+  <div>
+    <code>ECONNREFUSED 127.0.0.1:6379</code> (redis) · <code>ECONNREFUSED 127.0.0.1:27017</code> (mongo) · <code>Error: listen EADDRINUSE: address already in use :::3000</code> · <code>→ 0/4 upstream services reachable</code>
+  </div>
+  <div class="err-title" style="margin-top:10px;">⚠ APP_RUNTIME_ERROR</div>
+  <pre>FATAL EXCEPTION: main
+Process: com.jemmo.app, PID: 18422
+java.net.ConnectException: Failed to connect to api.jemmoapp.com/104.21.45.12:443
+    at com.jemmo.network.ApiClient.executeRequest(ApiClient.kt:88)
+    at com.jemmo.network.ProductRepository.fetchProducts(ProductRepository.kt:42)
+    at com.jemmo.ui.ProductViewModel.loadProducts(ProductViewModel.kt:57)
+    at com.jemmo.ui.MainActivity.onCreate(MainActivity.kt:31)
+    at android.app.Activity.performCreate(Activity.java:8000)
+Caused by: java.net.SocketTimeoutException: failed to connect to api.jemmoapp.com/104.21.45.12 (port 443) after 10000ms
+    at libcore.io.IoBridge.connectErrno(IoBridge.java:237)
+    at libcore.io.IoBridge.connect(IoBridge.java:169)
+    at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+    at libcore.io.Linux.connect(Linux.java:112)
+    at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:98)
+    at com.jemmo.network.ApiClient.executeRequest(ApiClient.kt:81)
+    ... 6 more
+Retrofit: HTTP FAILED: java.net.ConnectException: Failed to connect to api.jemmoapp.com/104.21.45.12:443
+OkHttp: java.net.ConnectException: failed to connect to api.jemmoapp.com/104.21.45.12 (port 443) from /10.0.0.42 (port 51234) after 10000ms: isConnected failed: ECONNREFUSED (Connection refused)
+→ Service temporarily down. Please check your endpoints.
+→ Error at line: ApiClient.kt:88</pre>
+</div>
+
 <div class="toast" id="toast">
-  <span>Something went wrong</span>
-  <i class="fas fa-exclamation-triangle" style="color: #e74c3c"></i>
-</div>
-
-<div class="auto-err-stack" id="autoErrStack"></div>
-
-<main>
-  <section class="category-section">
-    <div class="container">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">Browse the shop</span>
-          <h2>Categories</h2>
-        </div>
-        <span class="section-note">Categories more zinakam soon</span>
-      </div>
-      <div class="category-grid">
-        <div class="category-card active" aria-current="true">
-          <span class="category-icon"><i class="fas fa-seedling"></i></span>
-          <span class="category-name">Mali Fresh</span>
-          <span class="category-caption">Iko Available</span>
-        </div>
-        <div class="category-card coming-soon broken-card">
-          <span class="category-icon"><i class="fas fa-carrot"></i></span>
-          <span class="category-name">Vegetables</span>
-          <span class="category-caption">ERR::HYDRATION_FAILED</span>
-        </div>
-        <div class="category-card coming-soon">
-          <span class="category-icon"><i class="fas fa-apple-alt"></i></span>
-          <span class="category-name">Fruits</span>
-          <span class="category-caption">Inakam soon</span>
-        </div>
-        <div class="category-card coming-soon">
-          <span class="category-icon"><i class="fas fa-store"></i></span>
-          <span class="category-name">Other goods</span>
-          <span class="category-caption">Inakam soon</span>
-        </div>
-      </div>
-      <div class="jargon-box ugly">
-        <strong>⚠ CATEGORY_ROUTER_FAULT:</strong> <code>GET /api/categories?active=true</code> → <code>500 Internal Server Error</code>. Hydration pipeline broken: <code>socket.io</code> channel <code>categories:update</code> never emitted. <code>category_id</code> resolver returned <code>undefined</code>. Stack: <code>at hydrateCategories (categoryRouter.js:42:17)</code> · <code>at async Promise.all (index 0)</code> · <code>at processTicksAndRejections (node:internal/process/task_queues:95:5)</code>
-      </div>
-    </div>
-  </section>
-
-  <section class="products-section">
-    <div class="container">
-      <div class="section-heading products-heading">
-        <div>
-          <span class="eyebrow">Today's selection</span>
-          <h2>Mali Fresh</h2>
-          <p>Chagua grade yenye unapenda. Units zote n standard.</p>
-        </div>
-        <div class="daily-order-note"><i class="far fa-clock"></i><span>Orders ni za leo<br><strong>Kama imeisha? Preorder sahii upate kesho na priority.</strong></span></div>
-      </div>
-      <div class="product-grid" id="productGrid" aria-live="polite"></div>
-      <p class="stock-footnote"><i class="fas fa-info-circle"></i> Availability inakua updated vile units are added to the cart kwa hii interface. Live stock validation will be connected when the backend is integrated.</p>
-      <div class="jargon-box">
-        <strong>Product pipeline:</strong> <code>GET /api/products?category=mali_fresh</code> — pending. Stock counters are placeholders; <code>stockRemaining</code> will sync via <code>socket.io</code> event <code>stock:update</code>. Cart persistence uses <code>localStorage["jemmo_cart"]</code> — pending. Checkout will POST to <code>/api/orders/direct-checkout</code> with <code>{ cart, total, paymentMethod, mpesaNumber }</code> — pending.
-      </div>
-      <div class="jargon-box ugly">
-        <strong>⚠ PRODUCT_HYDRATION_FAULT:</strong> <code>TypeError: Cannot read properties of undefined (reading 'selection')</code> at <code>calculateSelectionTotal (storefront.js:118:24)</code>. <code>cart.reduce</code> returned <code>NaN</code>. M-Pesa STK push stub threw <code>ERR_CHANNEL_UNREACHABLE</code>. Retry policy exhausted (3/3). <code>localStorage</code> quota exceeded — <code>QuotaExceededError: DOMException 22</code>.
-      </div>
-    </div>
-  </section>
-</main>
-
-<button class="whatsapp-btn" id="whatsappBtn" aria-label="Chat on WhatsApp" title="Chat with us on WhatsApp">
-  <i class="fab fa-whatsapp"></i>
-</button>
-
-<!-- Support channel modal -->
-<div class="jargon-modal" id="jargonModal">
-  <div class="jargon-panel">
-    <div class="jargon-head">
-      <div>
-        <h3>Support channel</h3>
-        <p>Transport layer: 7 failures logged</p>
-      </div>
-      <button class="jargon-close" id="closeJargon" aria-label="Close"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="jargon-body">
-      <div class="jargon-block">
-        <div class="label">Endpoint · HTTP 501</div>
-        <div class="mono">POST /api/support/tickets
-Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-
-{
-  "channel": "whatsapp",
-  "session_id": "sess_8f3a2c1e",
-  "payload": {
-    "intent": "general_inquiry",
-    "locale": "sw-KE",
-    "attachments": [],
-    "trace_id": "tr_9d2f1a8c"
-  }
-}
-
-→ 501 Not Implemented
-→ x-request-id: rq_4f2a9c1e
-→ retry-after: 3600</div>
-      </div>
-      <div class="jargon-block">
-        <div class="label">Webhook relay · Twilio bridge</div>
-        <div class="line">
-          <code>wa.me/254702037928</code> is the deep link. Outbound messages are relayed through the <code>twilio-whatsapp-bridge</code> adapter once the webhook verification handshake (<code>X-Hub-Signature-256</code>) completes. Retry policy: exponential backoff, max 3 attempts. Current status: <code>ERR_WEBHOOK_HANDSHAKE_FAILED</code> · <code>ERR_CHANNEL_UNREACHABLE</code> · <code>ERR_SIGNATURE_MISMATCH</code>.
-        </div>
-      </div>
-      <div class="jargon-block">
-        <div class="label">Session state · Redis unavailable</div>
-        <div class="line">
-          Conversation context is not persisted. Flow: <code>GET /api/support/session/:id</code> → <code>PATCH /api/support/session/:id</code> → <code>DELETE /api/support/session/:id</code> on resolution. <code>redis.get('sess:8f3a2c1e')</code> → <code>ECONNREFUSED 127.0.0.1:6379</code>.
-        </div>
-      </div>
-      <div class="jargon-block">
-        <div class="label">Error codes</div>
-        <div class="mono">ERR_CHANNEL_UNREACHABLE
-ERR_WEBHOOK_HANDSHAKE_FAILED
-ERR_RATE_LIMIT_EXCEEDED (429)
-ERR_SESSION_NOT_FOUND (404)
-ERR_SIGNATURE_MISMATCH (401)
-ERR_REDIS_DOWN (503)
-ERR_TLS_CERT_EXPIRED (495)
-ERR_DNS_RESOLUTION_FAILED (EAI_AGAIN)
-ERR_ECONNRESET (ECONNRESET)
-ERR_ETIMEDOUT (ETIMEDOUT)</div>
-      </div>
-      <div class="jargon-block">
-        <div class="label">Stack trace · uncaught</div>
-        <div class="mono">at TwilioBridge.send (bridge.js:88:13)
-at async SupportRouter.dispatch (support.js:142:9)
-at async MessageQueue.flush (queue.js:210:5)
-at processTicksAndRejections (node:internal/process/task_queues:95:5)
-at async Promise.all (index 3)
-at async Runtime.execute (runtime.js:55:11)
-→ ERR_CHANNEL_UNREACHABLE</div>
-      </div>
-    </div>
-    <div class="jargon-foot">The support transport layer is not reachable from this client.</div>
-  </div>
-</div>
-
-<!-- Ugly error modal -->
-<div class="err-modal ugly" id="errModalUgly">
-  <div class="err-panel">
-    <div class="err-head">
-      <div>
-        <h3>!! FATAL_ERROR !!</h3>
-        <p>ERR::0xDEADBEEF · SEGFAULT</p>
-      </div>
-      <button class="err-close" id="closeErrUgly" aria-label="Close"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="err-body">
-      <div class="err-block">
-        <div class="label">Something went wrong</div>
-        <div class="mono">Database mismatch detected.
-Expected schema: jemmo_v3
-Actual schema:   jemmo_v2_stale
-Column 'orders.payment_method' → MISSING
-Column 'orders.mpesa_number' → MISSING
-Foreign key 'cart.product_id' → ORPHANED (0 rows matched)</div>
-      </div>
-      <div class="err-block">
-        <div class="label">Server not connected</div>
-        <div class="mono">connect ECONNREFUSED 127.0.0.1:5432
-connect ECONNREFUSED 127.0.0.1:6379
-connect ECONNREFUSED 127.0.0.1:27017
-connect ECONNREFUSED 127.0.0.1:3000
-→ 0/4 upstream services reachable</div>
-      </div>
-      <div class="err-block">
-        <div class="label">Could not reach specified resource</div>
-        <div class="mono">GET https://api.jemmoapp.com/v1/products → ERR_NAME_NOT_RESOLVED
-GET https://cdn.jemmoapp.com/images/logo.png → 403 Forbidden
-POST https://pay.jemmoapp.com/stkpush → 502 Bad Gateway
-→ resource unreachable after 3 retries</div>
-      </div>
-      <div class="err-block">
-        <div class="label">Please connect API</div>
-        <div class="line">
-          <code>API_BASE_URL</code> is not defined. <code>process.env.JEMMO_API_KEY</code> → <code>undefined</code>. No API client is initialised. Please connect the API before continuing.
-        </div>
-      </div>
-      <div class="err-block">
-        <div class="label">Python traceback</div>
-        <div class="mono">Traceback (most recent call last):
-  File "orders/views.py", line 142, in direct_checkout
-    payload = request.json()["cart"]
-KeyError: 'cart'
-  File "orders/serializers.py", line 88, in validate
-    raise ValidationError("cart: this field is required")
-rest_framework.exceptions.ValidationError: {'cart': [ErrorDetail(string='This field is required.', code='required')]}</div>
-      </div>
-      <div class="err-block">
-        <div class="label">Rust panic</div>
-        <div class="mono">thread 'tokio-runtime-worker' panicked at 'called `Option::unwrap()` on a `None` value', src/handlers/checkout.rs:42:10
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace</div>
-      </div>
-      <div class="err-block">
-        <div class="label">Java stack trace</div>
-        <div class="mono">java.lang.NullPointerException: Cannot invoke "com.jemmo.Cart.getItems()" because "cart" is null
-    at com.jemmo.CheckoutService.process(CheckoutService.java:88)
-    at com.jemmo.Servlet.doPost(Servlet.java:42)
-    at javax.servlet.http.HttpServlet.service(HttpServlet.java:555)</div>
-      </div>
-      <div class="err-block">
-        <div class="label">C++ segfault</div>
-        <div class="mono">Program received signal SIGSEGV, Segmentation fault.
-0x00000000004f2a1c in Cart::add(Selection const&) ()
-(gdb) bt
-#0  0x00000000004f2a1c in Cart::add(Selection const&) ()
-#1  0x00000000004f1a88 in Checkout::process() ()
-#2  0x00000000004f0a42 in main ()</div>
-      </div>
-      <div class="err-block">
-        <div class="label">Go panic</div>
-        <div class="mono">panic: runtime error: invalid memory address or nil pointer dereference
-[signal SIGSEGV: segmentation violation code=0x1 addr=0x0 pc=0x4f2a1c]
-
-goroutine 1 [running]:
-main.(*CartController).Add(0xc0000a2000, {0x0, 0x0})
-    /app/cart_controller.go:88 +0x1c
-main.main()
-    /app/main.go:42 +0x4a1</div>
-      </div>
-    </div>
-    <div class="err-foot">Multiple systems failed at once.</div>
-  </div>
-</div>
-
-<!-- Clean error modal -->
-<div class="err-modal" id="errModal">
-  <div class="err-panel">
-    <div class="err-head">
-      <div>
-        <h3>Something went wrong</h3>
-        <p>ERR::HYDRATION_MISMATCH · trace tr_9d2f1a8c</p>
-      </div>
-      <button class="err-close" id="closeErr" aria-label="Close"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="err-body">
-      <div class="err-block">
-        <div class="label">Database mismatch</div>
-        <div class="mono">Expected schema: jemmo_v3
-Actual schema:   jemmo_v2_stale
-Table 'orders' → missing columns
-Foreign key 'cart.product_id' → ORPHANED</div>
-      </div>
-      <div class="err-block">
-        <div class="label">Server not connected</div>
-        <div class="mono">ECONNREFUSED 127.0.0.1:5432 (postgres)
-ECONNREFUSED 127.0.0.1:6379 (redis)
-ECONNREFUSED 127.0.0.1:27017 (mongo)
-→ all upstream services unreachable</div>
-      </div>
-      <div class="err-block">
-        <div class="label">Could not reach specified resource</div>
-        <div class="mono">GET https://api.jemmoapp.com/v1/products → ERR_NAME_NOT_RESOLVED
-POST https://pay.jemmoapp.com/stkpush → 502 Bad Gateway
-→ resource unreachable after 3 retries</div>
-      </div>
-      <div class="err-block">
-        <div class="label">Please connect API</div>
-        <div class="line">
-          <code>API_BASE_URL</code> is not defined. <code>process.env.JEMMO_API_KEY</code> → <code>undefined</code>. No API client is initialised.
-        </div>
-      </div>
-      <div class="err-block">
-        <div class="label">JavaScript</div>
-        <div class="mono">TypeError: Cannot read properties of undefined (reading 'selection')
-    at calculateSelectionTotal (storefront.js:118:24)
-    at Cart.render (storefront.js:142:9)
-    at HTMLButtonElement.onclick (index.html:88:11)</div>
-      </div>
-      <div class="err-block">
-        <div class="label">Network</div>
-        <div class="mono">POST /api/orders/direct-checkout → 501 Not Implemented
-GET  /api/products?category=mali_fresh → 404 Not Found
-POST /api/support/tickets → 503 Service Unavailable
-GET  /api/customer/details → 401 Unauthorized</div>
-      </div>
-      <div class="err-block">
-        <div class="label">State</div>
-        <div class="line">
-          <code>cart.reduce(...)</code> → <code>NaN</code> · <code>user.session</code> → <code>undefined</code> · <code>localStorage["jemmo_cart"]</code> → <code>null</code> · <code>menuData</code> → <code>{}</code> · <code>socket.connected</code> → <code>false</code>
-        </div>
-      </div>
-    </div>
-    <div class="err-foot">A runtime exception was thrown while loading this view.</div>
-  </div>
+  Server unavailable or service temporarily down. Please check your endpoints. Error at line ApiClient.kt:88
 </div>
 
 <script>
-  const products = [
-    { id: 'mali-grade-1', name: 'Mali Fresh (Grade 1)', grade: 'Grade 1', price: 200, description: 'Premium selection with the highest grade.' },
-    { id: 'mali-grade-2', name: 'Mali Fresh (Grade 2)', grade: 'Grade 2', price: 150, description: 'A balanced everyday choice.' },
-    { id: 'mali-grade-3', name: 'Mali Fresh (Grade 3)', grade: 'Grade 3', price: 100, description: 'Value grade, with tomorrow preorder available.' }
-  ];
-
-  function showToast(message) {
-    const toast = document.getElementById('toast');
-    const span = toast.querySelector('span');
-    if (message && message.includes('<')) span.innerHTML = message;
-    else span.textContent = message || 'Something went wrong';
+  const toast = document.getElementById('toast');
+  document.getElementById('addBtn').addEventListener('click', () => {
     toast.classList.add('visible');
-    window.clearTimeout(window.toastTimeout);
-    window.toastTimeout = window.setTimeout(() => toast.classList.remove('visible'), 3200);
-  }
-
-  /* ── Multi-language error snippet pool ─────────────────── */
-  const codeSnippets = [
-    'Something went wrong. <code>ERR_UNKNOWN</code> · trace <code>tr_9d2f1a8c</code>',
-    'Database mismatch. <code>schema: jemmo_v3</code> ≠ <code>jemmo_v2_stale</code>',
-    'Server not connected. <code>ECONNREFUSED 127.0.0.1:5432</code>',
-    'Could not reach specified resource. <code>ERR_NAME_NOT_RESOLVED</code>',
-    'Please connect API. <code>API_BASE_URL</code> is <code>undefined</code>',
-    'Something went wrong. <code>socket.connected</code> → <code>false</code>',
-    'Database mismatch. <code>ForeignKey cart.product_id</code> → <code>ORPHANED</code>',
-    'Server not connected. <code>ECONNREFUSED 127.0.0.1:6379</code> (redis)',
-    'Could not reach specified resource. <code>502 Bad Gateway</code>',
-    'Please connect API. <code>process.env.JEMMO_API_KEY</code> → <code>undefined</code>',
-    'Something went wrong. <code>cart.reduce(...)</code> → <code>NaN</code>',
-    'Database mismatch. <code>column orders.mpesa_number</code> → <code>MISSING</code>',
-    'Server not connected. <code>ECONNREFUSED 127.0.0.1:27017</code> (mongo)',
-    'Could not reach specified resource. <code>403 Forbidden</code>',
-    'Please connect API. No API client initialised.',
-    'ERR_HYDRATION_MISMATCH :: <code>props.stockRemaining</code> is <code>undefined</code>',
-    '<code>socket.emit("cart:sync", payload)</code> → <code>ECONNREFUSED</code>',
-    '<code>POST /api/orders/direct-checkout</code> → <code>501 Not Implemented</code>',
-    '<code>localStorage["jemmo_cart"]</code> → <code>null</code> (no serializer bound)',
-    '<code>GET /api/products?category=mali_fresh</code> → <code>404 Not Found</code>',
-    '<code>state.stockRemaining -= qty</code> → <code>NaN</code> (mutating an unmounted ref)',
-    '<code>await fetch("/api/customer/details")</code> → <code>TypeError: Failed to fetch</code>',
-    '<code>if (user.session) { … }</code> → <code>user.session is undefined</code>',
-    '<code>qr.addData("ORDER-" + Date.now())</code> → <code>ReferenceError: qrcode is not defined</code>',
-    '<code>router.push("/checkout")</code> → <code>nextRouter not mounted</code>',
-    '<code>mpesa.stkPush({ amount, phone })</code> → <code>ERR_CHANNEL_UNREACHABLE</code>',
-    '<code>tx.status === "PENDING"</code> → <code>undefined !== "PENDING"</code>',
-    '<code>Object.keys(menuData)</code> → <code>[]</code> (menu endpoint returned 404)',
-    '<code>io.on("stock:update", …)</code> → <code>websocket handshake failed</code>',
-    '<code>payload.selection[0].id</code> → <code>Cannot read properties of undefined</code>',
-    '<code>await db.collection("orders").add(doc)</code> → <code>PERMISSION_DENIED</code>',
-    '<code>cart.reduce((a,b) => a + b.total, 0)</code> → <code>NaN</code>',
-    '<code>checkoutBtn.disabled = false</code> → <code>checkoutBtn is null</code>',
-    /* Python */
-    '<code>KeyError: \'cart\'</code> · <code>File "orders/views.py", line 142</code> · <code>ValidationError</code>',
-    '<code>AttributeError: \'NoneType\' object has no attribute \'items\'</code> · <code>orders/serializers.py:88</code>',
-    '<code>django.db.utils.OperationalError: no such table: orders_order</code>',
-    '<code>psycopg2.OperationalError: could not connect to server: Connection refused</code>',
-    /* Go */
-    '<code>panic: runtime error: invalid memory address or nil pointer dereference</code> · <code>goroutine 1 [running]</code>',
-    '<code>signal SIGSEGV: segmentation violation code=0x1 addr=0x0 pc=0x4f2a1c</code>',
-    '<code>main.(*CartController).Add(0xc0000a2000, {0x0, 0x0})</code> · <code>/app/cart_controller.go:88</code>',
-    /* Rust */
-    '<code>thread \'tokio-runtime-worker\' panicked at \'called Option::unwrap() on a None value\'</code> · <code>src/handlers/checkout.rs:42:10</code>',
-    '<code>RUST_BACKTRACE=1</code> · <code>error[E0382]: borrow of moved value: \'cart\'</code>',
-    /* Java */
-    '<code>java.lang.NullPointerException: Cannot invoke "com.jemmo.Cart.getItems()" because "cart" is null</code>',
-    '<code>at com.jemmo.CheckoutService.process(CheckoutService.java:88)</code> · <code>at com.jemmo.Servlet.doPost(Servlet.java:42)</code>',
-    '<code>org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type \'CartRepository\'</code>',
-    /* C/C++ */
-    '<code>Program received signal SIGSEGV, Segmentation fault.</code> · <code>0x00000000004f2a1c in Cart::add(Selection const&) ()</code>',
-    '<code>#0  0x00000000004f2a1c in Cart::add(Selection const&) ()</code> · <code>#1  0x00000000004f1a88 in Checkout::process() ()</code>',
-    '<code>malloc(): corrupted top size</code> · <code>Aborted (core dumped)</code>',
-    /* Ruby */
-    '<code>NoMethodError: undefined method \'items\' for nil:NilClass</code> · <code>app/controllers/cart_controller.rb:42</code>',
-    /* PHP */
-    '<code>Fatal error: Uncaught Error: Call to a member function getItems() on null</code> · <code>cart.php:88</code>',
-    /* SQL */
-    '<code>ERROR 1146 (42S02): Table \'jemmo.orders\' doesn\'t exist</code>',
-    '<code>ERROR 2002 (HY000): Can\'t connect to local MySQL server through socket</code>',
-    /* Node/JS */
-    '<code>Error: listen EADDRINUSE: address already in use :::3000</code>',
-    '<code>UnhandledPromiseRejectionWarning: MongoNetworkError: failed to connect to server</code>',
-    '<code>MongooseServerSelectionError: connect ECONNREFUSED 127.0.0.1:27017</code>',
-    /* HTTP */
-    '<code>HTTP 500 Internal Server Error</code> · <code>X-Request-ID: rq_4f2a9c1e</code>',
-    '<code>HTTP 502 Bad Gateway</code> · <code>upstream prematurely closed connection</code>',
-    '<code>HTTP 503 Service Unavailable</code> · <code>Retry-After: 3600</code>',
-    '<code>HTTP 504 Gateway Timeout</code> · <code>upstream timed out (110: Connection timed out)</code>',
-    /* DNS/TLS */
-    '<code>getaddrinfo EAI_AGAIN api.jemmoapp.com</code>',
-    '<code>ERR_TLS_CERT_ALTNAME_INVALID</code> · <code>certificate has expired</code>',
-    '<code>ECONNRESET</code> · <code>socket hang up</code>',
-    '<code>ETIMEDOUT</code> · <code>connect ETIMEDOUT 104.21.45.12:443</code>',
-    /* Docker/K8s */
-    '<code>CrashLoopBackOff</code> · <code>Back-off restarting failed container</code>',
-    '<code>OOMKilled</code> · <code>container exceeded memory limit 256Mi</code>',
-    '<code>ImagePullBackOff</code> · <code>failed to pull image "jemmo/api:latest"</code>',
-    /* DB */
-    '<code>deadlock detected</code> · <code>process 1842 waits for ShareLock on transaction 9213</code>',
-    '<code>too many connections</code> · <code>remaining connection slots are reserved</code>',
-    /* Generic */
-    '<code>FATAL: role "jemmo" does not exist</code>',
-    '<code>Segmentation fault (core dumped)</code>',
-    '<code>Killed</code> · <code>signal 9 (SIGKILL)</code>',
-    '<code>Bus error (core dumped)</code>',
-    '<code>Aborted</code> · <code>double free or corruption (out)</code>'
-  ];
-
-  const autoErrorHeadlines = [
-    'Something went wrong',
-    'Database mismatch',
-    'Server not connected',
-    'Could not reach specified resource',
-    'Please connect API',
-    'ERR::HYDRATION_FAILED',
-    'ERR::STOCK_SYNC_LOST',
-    'ERR::SESSION_DROPPED',
-    'ERR::PAYMENT_BRIDGE_DOWN',
-    'ERR::CACHE_MISS_STORM'
-  ];
-
-  let lastSnippetIndex = -1;
-  function randomSnippet() {
-    let i;
-    do { i = Math.floor(Math.random() * codeSnippets.length); } while (i === lastSnippetIndex && codeSnippets.length > 1);
-    lastSnippetIndex = i;
-    return codeSnippets[i];
-  }
-
-  function randomErrorAction() {
-    const r = Math.random();
-    if (r < 0.50) {
-      showToast(randomSnippet());
-    } else if (r < 0.75) {
-      openErrModal();
-    } else {
-      openErrModalUgly();
-    }
-  }
-
-  function openErrModal() {
-    document.getElementById('errModal').classList.add('visible');
-  }
-  function openErrModalUgly() {
-    document.getElementById('errModalUgly').classList.add('visible');
-  }
-
-  function spawnAutoError() {
-    const stack = document.getElementById('autoErrStack');
-    if (!stack) return;
-    const err = document.createElement('div');
-    err.className = 'auto-err' + (Math.random() < 0.3 ? ' ugly' : '');
-    const headline = autoErrorHeadlines[Math.floor(Math.random() * autoErrorHeadlines.length)];
-    err.innerHTML = `<div class="auto-title">${headline}</div><div class="auto-msg">${randomSnippet().replace(/<[^>]+>/g, '')}</div>`;
-    stack.appendChild(err);
-    while (stack.children.length > 4) stack.removeChild(stack.firstChild);
-    setTimeout(() => { if (err.parentNode) err.parentNode.removeChild(err); }, 5000 + Math.random() * 4000);
-  }
-
-  function startRandomErrorStorm() {
-    spawnAutoError();
-    setTimeout(spawnAutoError, 900);
-    setTimeout(spawnAutoError, 2000);
-    setInterval(() => {
-      if (document.hidden) return;
-      if (Math.random() < 0.7) spawnAutoError();
-    }, 4000 + Math.random() * 3000);
-    setInterval(() => {
-      if (document.hidden) return;
-      if (Math.random() < 0.25) {
-        if (Math.random() < 0.5) openErrModal();
-        else openErrModalUgly();
-      }
-    }, 9000 + Math.random() * 6000);
-  }
-
-  function renderProducts() {
-    const grid = document.getElementById('productGrid');
-    grid.innerHTML = '';
-    products.forEach((product, index) => {
-      const card = document.createElement('article');
-      card.className = 'product-card' + (index === 2 ? ' broken' : '');
-      card.innerHTML = `
-        <div class="product-visual">
-          <span class="product-grade">${product.grade}</span>
-          <span class="product-unit">Standard unit</span>
-        </div>
-        <div class="product-content">
-          <div class="product-topline">
-            <h3>${product.name}</h3>
-            <span class="stock-pill">${index === 2 ? 'ERR_STOCK' : 'In stock'}</span>
-          </div>
-          <p class="product-description">${index === 2 ? 'ERR::DESCRIPTION_HYDRATION_FAILED :: product.description is undefined' : product.description}</p>
-          <div class="product-price-row">
-            <span class="product-price">KSh ${product.price}</span>
-            <span class="product-price-unit">/ standard unit</span>
-          </div>
-          <p class="product-stock-note">${index === 2 ? 'stack: at hydrateStock (productCard.js:42:17)' : 'Stock synced'}</p>
-          <div class="product-controls">
-            <div class="quantity-control" aria-label="Quantity for ${product.name}">
-              <button type="button" data-action="qty-minus" aria-label="Decrease quantity"><i class="fas fa-minus"></i></button>
-              <span>1</span>
-              <button type="button" data-action="qty-plus" aria-label="Increase quantity"><i class="fas fa-plus"></i></button>
-            </div>
-            <button type="button" class="product-action" data-action="add">Add to cart</button>
-          </div>
-        </div>`;
-      grid.appendChild(card);
-    });
-  }
-
-  document.getElementById('whatsappBtn').addEventListener('click', () => {
-    document.getElementById('jargonModal').classList.add('visible');
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => toast.classList.remove('visible'), 4000);
   });
-  document.getElementById('closeJargon').addEventListener('click', () => {
-    document.getElementById('jargonModal').classList.remove('visible');
-  });
-  document.getElementById('jargonModal').addEventListener('click', e => {
-    if (e.target.id === 'jargonModal') document.getElementById('jargonModal').classList.remove('visible');
-  });
-
-  document.getElementById('closeErr').addEventListener('click', () => {
-    document.getElementById('errModal').classList.remove('visible');
-  });
-  document.getElementById('errModal').addEventListener('click', e => {
-    if (e.target.id === 'errModal') document.getElementById('errModal').classList.remove('visible');
-  });
-  document.getElementById('closeErrUgly').addEventListener('click', () => {
-    document.getElementById('errModalUgly').classList.remove('visible');
-  });
-  document.getElementById('errModalUgly').addEventListener('click', e => {
-    if (e.target.id === 'errModalUgly') document.getElementById('errModalUgly').classList.remove('visible');
-  });
-
-  document.addEventListener('click', event => {
-    const btn = event.target.closest('button, a');
-    if (!btn) return;
-
-    if (btn.id === 'cartToggle') { randomErrorAction(); return; }
-    if (btn.id === 'ordersToggle') { randomErrorAction(); return; }
-
-    if (btn.dataset.action === 'qty-minus' || btn.dataset.action === 'qty-plus' || btn.dataset.action === 'add') {
-      randomErrorAction();
-      return;
-    }
-
-    if (btn.classList.contains('icon-btn') && !btn.id) {
-      randomErrorAction();
-      return;
-    }
-
-    if (btn.classList.contains('social-link')) {
-      event.preventDefault();
-      randomErrorAction();
-      return;
-    }
-
-    if (btn.tagName === 'BUTTON') {
-      randomErrorAction();
-    }
-  });
-
-  document.addEventListener('click', event => {
-    const cat = event.target.closest('.category-card');
-    if (cat) randomErrorAction();
-  });
-
-  renderProducts();
-  startRandomErrorStorm();
 </script>
+
 </body>
 </html>
